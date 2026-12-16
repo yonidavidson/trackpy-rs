@@ -29,3 +29,16 @@ jobs:
         env:
           PYTHONPATH: python:validation/reference
         run: .venv/bin/python validation/paired.py
+  web:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: rustup target add wasm32-unknown-unknown
+      - run: sh tools/web.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: browser-linker
+          path: docs/linker.js

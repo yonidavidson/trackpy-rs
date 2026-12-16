@@ -2,6 +2,8 @@
 #[cfg(feature = "python")]
 mod python;
 mod solver;
+#[cfg(target_arch = "wasm32")]
+mod web;
 use std::collections::HashMap;
 type Point = [f64; 3];
 #[derive(Clone, Copy)]
