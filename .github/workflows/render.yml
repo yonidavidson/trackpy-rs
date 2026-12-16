@@ -1,0 +1,52 @@
+name: Build the experiment assets
+on:
+  push:
+    branches: [upgrade/particle-lab]
+    paths: [.github/workflows/render.yml, tools/film/assets.sh]
+permissions:
+  contents: read
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - run: |
+          python -m pip install numpy scipy pandas pillow
+          python tools/film/field.py
+          PYTHONPATH=examples python -c 'from water import TABLE, detect; detect().to_csv(TABLE, index=False)'
+          sh tools/film/assets.sh
+          rustup target add wasm32-unknown-unknown
+          sh tools/web.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: publication
+          path: |
+            docs/field.webp
+            docs/fonts
+            docs/linker.js
+            docs/paths.js
+            examples/bulk-water.csv
+  save:
+    needs: render
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/download-artifact@v5
+        with:
+          name: publication
+          path: .
+      - name: Save only the generated assets to the working branch
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -- docs/field.webp docs/fonts docs/linker.js docs/paths.js examples/bulk-water.csv
+          git diff --cached --quiet || git commit -m "Bundle the offline linker, streamlines, fonts and microscopy detections"
+          git push origin HEAD:refs/heads/upgrade/particle-lab

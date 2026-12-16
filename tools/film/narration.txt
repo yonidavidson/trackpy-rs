@@ -1,11 +1,19 @@
-Sixty particles swirl across the screen.
-Can we follow each one, even when a detection goes missing?
+If a particle vanishes for a moment, how do you know it's the same one when it comes back?
 
-Watch the gold ring. The particle disappears for three frames.
-With no memory, it returns with a new I D.
+Imagine a microscope recording these sixty moving beads. Each frame gives us positions, in no particular order.
 
-Let's replay that gap with five frames of memory.
-This time, the linker reconnects the path and keeps the same I D.
+To measure how far a bead travels, we need to connect those dots across time. That's particle linking.
 
-Three gaps created three extra tracks.
-With memory, all sixty particles kept their original identities in this simulation.
+Watch number forty-eight. We see it in frame seventy-six. Then, for three frames, there's no detection.
+
+At frame eighty, a dot appears nearby. With no memory, the linker gives it a new number. Sixty.
+
+Now keep the last position for three missing frames. The dot is close enough, and forty-eight keeps its number.
+
+Memory buys time. The search radius sets the distance. Make it too wide, and a different bead could take that number.
+
+Python hands the positions to Rust. Rust finds nearby candidates, then solves competing matches together.
+
+On ninety thousand simulated detections, Track pie took almost a second. Our Rust port took thirty-six milliseconds.
+
+Both found the same paths. Now try the three gaps yourself. How much memory keeps all sixty tracks together?
