@@ -1,0 +1,31 @@
+name: Check particle linking
+on:
+  push:
+    branches: [main, upgrade/particle-lab]
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Prepare the source build
+        run: |
+          rustc --version
+          python -m venv .venv
+          .venv/bin/python -m pip install numpy pandas scipy looseversion PyYAML
+          cargo fetch --locked
+      - name: Test the solver, Python API and recursive reference
+        run: sh tools/check.sh
+      - name: Compare both streaming APIs and check every label
+        env:
+          PYTHONPATH: python:validation/reference
+        run: .venv/bin/python validation/paired.py
