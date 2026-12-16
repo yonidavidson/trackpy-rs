@@ -1,0 +1,35 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Guide · Trackpy-RS</title>
+<link rel="stylesheet" href="./style.css">
+<header><a class="brand" href="./index.html">← TRACKPY<span> / RS</span></a><a href="./index.html#results">Measurements</a></header>
+<main class="guide">
+<p class="tag">USER GUIDE &nbsp; / &nbsp; PREVIEW</p>
+<h1>From points to paths</h1>
+<p>Start with detected positions, one row per detection. The linker assigns each observation a particle ID. It does not detect objects in raw images or recover unobserved positions.</p>
+<h2>Build from source</h2>
+<p>Use a Python environment with NumPy and pandas, a recent Rust toolchain and cached Cargo dependencies from the lockfile. The helper builds offline on Unix. The tested platform is macOS arm64 with Python 3.14.8. No package release is required.</p>
+<pre>source .venv/bin/activate
+sh tools/build.sh
+export PYTHONPATH="$PWD/python"</pre>
+<h2>Bridge one missing frame</h2>
+<pre>import pandas as pd
+import trackpy_rs as tp
+
+f = pd.DataFrame({
+    "frame": [0, 1, 3],
+    "x": [1., 1.3, 1.6],
+    "y": [0., 0., 0.]
+})
+out = tp.link(f, 1., memory=1)
+assert out.particle.tolist() == [0, 0, 0]</pre>
+<p>Set memory to zero to get [0, 0, 1]. A unit search radius applies to displacement from the last observation, even after a gap. Larger radii admit more candidates and can produce incorrect links in crowded regions.</p>
+<h2>Choose an interface</h2>
+<p><code>link(f, search_range, pos_columns=None, t_column="frame", memory=0)</code> returns a stable time-sorted copy with a particle column. Frame numbers are cast to integers. Default columns are y, x or z, y, x. Pass radii in that order for unequal axis scales. <code>link_df</code> is an alias.</p>
+<p><code>link_iter(frames, search_range, memory=0)</code> yields (frame, IDs) in detection order. Use finite N × 2 or N × 3 arrays, or (frame, array) pairs with strictly increasing integer times. Use an empty array shaped (0, dimensions) for a blank frame.</p>
+<p><code>link_many(movies, search_range, workers=2)</code> runs independent movies on separate threads. Each starts a new sequence of IDs. Frames of one movie remain sequential. The native step releases the Python GIL.</p>
+<h2>How assignment works</h2>
+<p>Rust scales coordinates by each search radius, groups points into grid cells and keeps the ten nearest sources per destination within a strict unit distance. Each connected group gets a rectangular assignment problem. Missing edges cost one. The Hungarian solver minimizes total squared distance and discards unit-cost matches.</p>
+<p>Ambiguous ties and points exactly at the cutoff can differ from Trackpy. IDs are local labels. Compare trajectory membership after relabeling. Components with more than 2,048 points on their smaller side or more than 8 million matrix entries return an error. This preview has no predictors, arbitrary distance metrics, adaptive search or image preprocessing.</p>
+<h2>Read the validation</h2>
+<p>We compared 50 seeds per dimension with 20 frames per seed, random missing detections, shuffled rows, varying memory and isotropic or per-axis radii. The reference uses Trackpy’s recursive assignment with NumPy replacing SciPy neighbor search. Matching trajectories do not establish physical accuracy. The timing table uses separate, larger synthetic inputs. It measures Trackpy-RS alone.</p>
+<p><a href="./index.html#film">View the walkthrough</a> · <a href="./results.json">Inspect all timing samples</a></p></main>
+<footer>Trackpy-RS · Local source preview</footer></html>

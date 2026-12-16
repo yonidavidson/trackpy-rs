@@ -1,0 +1,5 @@
+scipy
+PyYAML
+looseversion
+numba
+llvmlite

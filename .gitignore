@@ -1,0 +1,16 @@
+/target/
+*.so
+*.pyd
+__pycache__/
+.venv/
+
+.DS_Store
+*.aiff
+*.wav
+*.caf
+.venv-film/
+.film/
+*.onnx
+voices*.bin
+.env
+*.log

@@ -1,0 +1,12 @@
+[package]
+name="trackpy-rs"
+version="0.1.0"
+edition="2021"
+[lib]
+name="trackpy_rs"
+crate-type=["cdylib","rlib"]
+[features]
+python=["dep:pyo3","dep:numpy"]
+[dependencies]
+pyo3={version="0.29",optional=true,features=["extension-module"]}
+numpy={version="0.29",optional=true}

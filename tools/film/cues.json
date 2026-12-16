@@ -1,0 +1,42 @@
+[
+  [
+    0.42,
+    2.745,
+    "Sixty particles swirl across the screen."
+  ],
+  [
+    3.065,
+    6.307,
+    "Can we follow each one, even when a detection goes missing?"
+  ],
+  [
+    9.42,
+    13.024,
+    "Watch the gold ring. The particle disappears for three frames."
+  ],
+  [
+    13.344,
+    15.925,
+    "With no memory, it returns with a new ID."
+  ],
+  [
+    18.42,
+    21.248,
+    "Let's replay that gap with five frames of memory."
+  ],
+  [
+    21.568,
+    25.213,
+    "This time, the linker reconnects the path and keeps the same ID."
+  ],
+  [
+    27.42,
+    29.62,
+    "Three gaps created three extra tracks."
+  ],
+  [
+    29.94,
+    35.06,
+    "With memory, all sixty particles kept their original identities in this simulation."
+  ]
+]

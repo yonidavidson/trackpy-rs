@@ -1,0 +1,25 @@
+WEBVTT
+
+00:00:00.420 --> 00:00:02.745
+Sixty particles swirl across the screen.
+
+00:00:03.065 --> 00:00:06.307
+Can we follow each one, even when a detection goes missing?
+
+00:00:09.420 --> 00:00:13.024
+Watch the gold ring. The particle disappears for three frames.
+
+00:00:13.344 --> 00:00:15.925
+With no memory, it returns with a new ID.
+
+00:00:18.420 --> 00:00:21.248
+Let's replay that gap with five frames of memory.
+
+00:00:21.568 --> 00:00:25.213
+This time, the linker reconnects the path and keeps the same ID.
+
+00:00:27.420 --> 00:00:29.620
+Three gaps created three extra tracks.
+
+00:00:29.940 --> 00:00:35.060
+With memory, all sixty particles kept their original identities in this simulation.

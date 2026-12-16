@@ -1,0 +1,11 @@
+Sixty particles swirl across the screen.
+Can we follow each one, even when a detection goes missing?
+
+Watch the gold ring. The particle disappears for three frames.
+With no memory, it returns with a new I D.
+
+Let's replay that gap with five frames of memory.
+This time, the linker reconnects the path and keeps the same I D.
+
+Three gaps created three extra tracks.
+With memory, all sixty particles kept their original identities in this simulation.

@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Trackpy-RS · Particle linking in Rust</title>
+<meta name="description" content="Explore how memory reconnects particle tracks across missing observations. A local Rust and Python experiment.">
+<link rel="stylesheet" href="./style.css">
+<header><a class="brand" href="#top">◌ &nbsp; TRACKPY<span> / RS</span></a><nav><a href="#film">Film</a><a href="#results">Tests</a><a href="./guide.html">Guide ↗</a></nav></header>
+<main id="top">
+<section class="hero">
+<div>
+<p class="tag">RUST + PYTHON &nbsp; / &nbsp; 0.1 PREVIEW</p>
+<h1>When a particle<br>disappears<span>.</span></h1>
+<p>Does it get its old ID back? Follow 60 simulated particles as they rotate. Three drop out of view for two, three and five frames.</p>
+<fieldset><legend>Memory in frames</legend><div id="choices">
+<button data-m="0" aria-pressed="true">0</button><button data-m="1" aria-pressed="false">2</button><button data-m="2" aria-pressed="false">5</button>
+</div></fieldset>
+<div class="numbers"><div><strong id="total">63</strong>Final tracks</div><div><strong id="breaks">3</strong>Extra IDs</div><div><strong>180</strong>Frames</div></div>
+<p id="message" aria-live="polite"></p>
+</div>
+<div class="scope"><canvas width="1100" height="1100" id="plot" aria-label="Particle paths colored by inferred ID. A gold ring follows the particle missing from frames 77 to 79."></canvas>
+<div class="bar"><button id="play">Play</button><input aria-label="Frame" id="frame" type="range" min="1" max="180" value="86"><output id="counter">086 / 180</output></div>
+<div class="bar foot"><button id="gap">Replay first gap ↻</button><span id="focus"></span></div>
+</div></section>
+<section id="film"><p class="tag">01 &nbsp; / &nbsp; FILM &nbsp; · &nbsp; 00:36</p><h2>One gap, two outcomes</h2>
+<video controls playsinline preload="none" poster="./poster.png" src="./trackpy-rs.mp4" aria-label="Walkthrough of particle linking with narration and captions"></video>
+<p>The MP4 includes English narration. For optional on-device narration, mute the video first.</p>
+<button id="narrate" disabled>Enable narration</button>
+<p id="voice-status" role="status">Device speech unavailable. Read the transcript below.</p>
+<details><summary>Film transcript</summary><p>Each frame arrives in random order. Rust links the positions into paths. A particle vanishes for three frames. With memory zero, it returns with a new ID. Replay the same gap with memory five and the linker reconnects the path. Across three gaps, all 60 simulated particles keep their original IDs in this example.</p></details></section>
+<section id="results"><p class="tag">02 &nbsp; / &nbsp; VALIDATION</p><h2>What we measured</h2>
+<p>Median time for 100 synthetic frames through the Python streaming API, over seven timed runs on one arm64 Mac. Input generation and output checks are excluded.</p>
+<table><thead><tr><th>Dimensions</th><th>Detections</th><th>Median</th></tr></thead>
+<tbody><tr><td>2D</td><td>90,007</td><td>32.04 ms</td></tr><tr><td>3D</td><td>89,940</td><td>55.48 ms</td></tr></tbody></table>
+<p>All 100 synthetic sequences matched Trackpy’s recursive solver after ID normalization, using NumPy for neighbor search. A comparison with the stock SciPy and Numba backends is pending.</p>
+<a href="./results.json">Raw measurements ↗</a> &nbsp; <a href="./guide.html">Method and limitations ↗</a></section>
+</main><footer>Trackpy-RS &nbsp; / &nbsp; Independent implementation of particle linking &nbsp; · &nbsp; Synthetic data only</footer>
+<script src="./flow.js"></script><script src="./viewer.js"></script><script src="./narration.js"></script></html>

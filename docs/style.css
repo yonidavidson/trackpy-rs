@@ -1,0 +1,20 @@
+:root{color-scheme:dark;--ink:#f2f7f7;--mint:#72efce;--dim:#abbccd;--line:#263948;--gold:#ffbb75}
+*{box-sizing:border-box}
+body{background:#08131c;color:var(--ink);font:17px/1.55 system-ui,sans-serif;margin:auto;width:min(1140px,90%)}
+header,nav,.bar,.numbers,.hero{display:flex;align-items:center;justify-content:space-between;gap:20px}
+header,section,footer{padding:28px 0;border-bottom:1px solid var(--line)}
+section{padding:68px 0}
+a,span,strong{color:var(--mint)}a{text-decoration:none}a:hover{text-decoration:underline}
+.brand,nav a{color:var(--ink);font-size:15px}.brand{font-weight:800;letter-spacing:.05em}
+h1,h2{font-weight:600;letter-spacing:-.056em;line-height:1.05;margin:18px 0}h1{font-size:clamp(42px,5.2vw,76px)}h2{font-size:clamp(32px,4vw,54px)}
+p,footer,legend,.numbers,details{color:var(--dim);max-width:75ch}
+.tag,.foot,output,legend,footer,.numbers{font:14px/1.5 ui-monospace,monospace}.tag,#focus{color:var(--gold)}
+.hero>div:first-child{width:44%}.scope{width:52%}canvas,video{width:100%;display:block}video{margin:28px 0}
+fieldset{margin:30px 0;padding:0;border:none}legend{margin-bottom:8px}
+button,summary,input{cursor:pointer}button{background:transparent;border:1px solid #466173;color:var(--ink);font:inherit;border-radius:8px;padding:7px 19px}button:hover{border-color:var(--mint)}
+button[aria-pressed=true],#play{background:var(--mint);color:#08131c}input{accent-color:var(--mint);flex:1;min-width:20px}
+.numbers{justify-content:flex-start;gap:9%}strong{display:block;font:500 36px system-ui}
+#message{min-height:3em;font-size:16px}.foot{margin-top:18px}.foot button{padding:6px 11px}
+table{width:100%;border-collapse:collapse}td,th{text-align:left;border-bottom:1px solid var(--line);padding:14px 4px;font-variant-numeric:tabular-nums}
+pre{padding:20px;background:#102433;overflow:auto;color:var(--mint)}code{font-size:15px}.guide{max-width:850px}.guide h2{font-size:32px;margin-top:44px}
+@media(max-width:760px){.hero{display:block}.hero>div:first-child,.scope{width:100%}section{padding:36px 0}nav,.bar{gap:10px}nav a,.brand,output{font-size:12px}body{font-size:16px}header{gap:6px}.numbers{gap:6%}}
