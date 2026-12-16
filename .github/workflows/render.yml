@@ -1,14 +1,14 @@
-name: Build the experiment assets
+name: Render The missing particle
 on:
   push:
     branches: [upgrade/particle-lab]
-    paths: [.github/workflows/render.yml, tools/film/assets.sh]
+    paths: [.github/workflows/render.yml, examples/film.py, tools/film/**]
 permissions:
   contents: read
 jobs:
   render:
     runs-on: ubuntu-latest
-    timeout-minutes: 12
+    timeout-minutes: 18
     steps:
       - uses: actions/checkout@v6
         with:
@@ -16,22 +16,40 @@ jobs:
       - uses: actions/setup-python@v6
         with:
           python-version: '3.12'
-      - run: |
-          python -m pip install numpy scipy pandas pillow
-          python tools/film/field.py
-          PYTHONPATH=examples python -c 'from water import TABLE, detect; detect().to_csv(TABLE, index=False)'
-          sh tools/film/assets.sh
-          rustup target add wasm32-unknown-unknown
-          sh tools/web.sh
+      - name: Prepare audio and picture tools
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y ffmpeg
+          python -m pip install pillow fonttools -r tools/film/requirements.txt
+          mkdir -p .film
+          for f in kokoro-v1.0.onnx voices-v1.0.bin; do
+            curl --retry 3 -fLsS "https://github.com/thewh1teagle/kokoro-onnx/releases/download/model-files-v1.0/$f" -o ".film/$f"
+          done
+          sha256sum -c tools/film/models.sha256
+      - name: Generate the voice, captions and ambient score
+        run: |
+          python tools/film/voice.py
+          python tools/film/score.py
+          cp .film/voice.vtt tools/film/trackpy-rs.vtt
+          cp .film/voice.vtt docs/trackpy-rs.vtt
+          cp .film/cues.json tools/film/
+      - name: Render and verify the master
+        run: |
+          python examples/film.py
+          sh tools/film/mux.sh
+          cp .film/trackpy-rs-narrated.mp4 docs/trackpy-rs.mp4
+          cp .film/poster.jpg docs/
+          python tools/film/verify.py
+          ffmpeg -hide_banner -i docs/trackpy-rs.mp4 -af ebur128=peak=true -vn -f null - 2>&1 | tail -15
       - uses: actions/upload-artifact@v4
         with:
           name: publication
           path: |
-            docs/field.webp
-            docs/fonts
-            docs/linker.js
-            docs/paths.js
-            examples/bulk-water.csv
+            docs/trackpy-rs.mp4
+            docs/poster.jpg
+            docs/trackpy-rs.vtt
+            tools/film/trackpy-rs.vtt
+            tools/film/cues.json
   save:
     needs: render
     runs-on: ubuntu-latest
@@ -47,6 +65,6 @@ jobs:
         run: |
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git add -- docs/field.webp docs/fonts docs/linker.js docs/paths.js examples/bulk-water.csv
-          git diff --cached --quiet || git commit -m "Bundle the offline linker, streamlines, fonts and microscopy detections"
+          git add -- docs/trackpy-rs.mp4 docs/poster.jpg docs/trackpy-rs.vtt tools/film/trackpy-rs.vtt tools/film/cues.json
+          git diff --cached --quiet || git commit -m "Publish the 80-second film, narration, captions and poster"
           git push origin HEAD:refs/heads/upgrade/particle-lab
