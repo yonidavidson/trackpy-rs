@@ -1,25 +1,83 @@
 WEBVTT
 
-00:00:00.420 --> 00:00:02.745
-Sixty particles swirl across the screen.
+00:00:00.320 --> 00:00:02.078
+If a particle vanishes for a moment,
 
-00:00:03.065 --> 00:00:06.307
-Can we follow each one, even when a detection goes missing?
+00:00:02.078 --> 00:00:04.715
+how do you know it's the same one when it comes back?
 
-00:00:09.420 --> 00:00:13.024
-Watch the gold ring. The particle disappears for three frames.
+00:00:08.320 --> 00:00:11.712
+Imagine a microscope recording these sixty moving beads.
 
-00:00:13.344 --> 00:00:15.925
-With no memory, it returns with a new ID.
+00:00:11.902 --> 00:00:15.187
+Each frame gives us positions, in no particular order.
 
-00:00:18.420 --> 00:00:21.248
-Let's replay that gap with five frames of memory.
+00:00:16.320 --> 00:00:18.213
+To measure how far a bead travels,
 
-00:00:21.568 --> 00:00:25.213
-This time, the linker reconnects the path and keeps the same ID.
+00:00:18.213 --> 00:00:20.608
+we need to connect those dots across time.
 
-00:00:27.420 --> 00:00:29.620
-Three gaps created three extra tracks.
+00:00:20.798 --> 00:00:22.096
+That's particle linking.
 
-00:00:29.940 --> 00:00:35.060
-With memory, all sixty particles kept their original identities in this simulation.
+00:00:24.320 --> 00:00:25.640
+Watch number forty-eight.
+
+00:00:25.830 --> 00:00:27.797
+We see it in frame seventy-six.
+
+00:00:27.987 --> 00:00:30.398
+Then, for three frames, there's no detection.
+
+00:00:32.320 --> 00:00:34.667
+At frame eighty, a dot appears nearby.
+
+00:00:34.857 --> 00:00:37.374
+With no memory, the linker gives it a new number.
+
+00:00:37.564 --> 00:00:38.293
+Sixty.
+
+00:00:40.320 --> 00:00:43.008
+Now keep the last position for three missing frames.
+
+00:00:43.198 --> 00:00:46.014
+The dot is close enough, and forty-eight keeps its number.
+
+00:00:48.320 --> 00:00:49.600
+Memory buys time.
+
+00:00:49.790 --> 00:00:51.815
+The search radius sets the distance.
+
+00:00:52.005 --> 00:00:55.030
+Make it too wide, and a different bead could take that number.
+
+00:00:56.320 --> 00:00:58.347
+Python hands the positions to Rust.
+
+00:00:58.537 --> 00:01:00.276
+Rust finds nearby candidates,
+
+00:01:00.276 --> 00:01:02.675
+then solves competing matches together.
+
+00:01:04.320 --> 00:01:06.709
+On ninety thousand simulated detections,
+
+00:01:06.709 --> 00:01:08.501
+Trackpy took almost a second.
+
+00:01:08.691 --> 00:01:11.017
+Our Rust port took thirty-six milliseconds.
+
+00:01:12.320 --> 00:01:13.810
+Both found the same paths.
+
+00:01:14.000 --> 00:01:15.792
+Now try the three gaps yourself.
+
+00:01:15.982 --> 00:01:18.777
+How much memory keeps all sixty tracks together?
+

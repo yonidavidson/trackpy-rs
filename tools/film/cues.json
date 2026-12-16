@@ -1,42 +1,137 @@
 [
   [
-    0.42,
-    2.745,
-    "Sixty particles swirl across the screen."
+    0.32,
+    2.078,
+    "If a particle vanishes for a moment,"
   ],
   [
-    3.065,
-    6.307,
-    "Can we follow each one, even when a detection goes missing?"
+    2.078,
+    4.715,
+    "how do you know it's the same one when it comes back?"
   ],
   [
-    9.42,
-    13.024,
-    "Watch the gold ring. The particle disappears for three frames."
+    8.32,
+    11.712,
+    "Imagine a microscope recording these sixty moving beads."
   ],
   [
-    13.344,
-    15.925,
-    "With no memory, it returns with a new ID."
+    11.902,
+    15.187,
+    "Each frame gives us positions, in no particular order."
   ],
   [
-    18.42,
-    21.248,
-    "Let's replay that gap with five frames of memory."
+    16.32,
+    18.213,
+    "To measure how far a bead travels,"
   ],
   [
-    21.568,
-    25.213,
-    "This time, the linker reconnects the path and keeps the same ID."
+    18.213,
+    20.608,
+    "we need to connect those dots across time."
   ],
   [
-    27.42,
-    29.62,
-    "Three gaps created three extra tracks."
+    20.798,
+    22.096,
+    "That's particle linking."
   ],
   [
-    29.94,
-    35.06,
-    "With memory, all sixty particles kept their original identities in this simulation."
+    24.32,
+    25.64,
+    "Watch number forty-eight."
+  ],
+  [
+    25.83,
+    27.797,
+    "We see it in frame seventy-six."
+  ],
+  [
+    27.987,
+    30.398,
+    "Then, for three frames, there's no detection."
+  ],
+  [
+    32.32,
+    34.667,
+    "At frame eighty, a dot appears nearby."
+  ],
+  [
+    34.857,
+    37.374,
+    "With no memory, the linker gives it a new number."
+  ],
+  [
+    37.564,
+    38.293,
+    "Sixty."
+  ],
+  [
+    40.32,
+    43.008,
+    "Now keep the last position for three missing frames."
+  ],
+  [
+    43.198,
+    46.014,
+    "The dot is close enough, and forty-eight keeps its number."
+  ],
+  [
+    48.32,
+    49.6,
+    "Memory buys time."
+  ],
+  [
+    49.79,
+    51.815,
+    "The search radius sets the distance."
+  ],
+  [
+    52.005,
+    55.03,
+    "Make it too wide, and a different bead could take that number."
+  ],
+  [
+    56.32,
+    58.347,
+    "Python hands the positions to Rust."
+  ],
+  [
+    58.537,
+    60.276,
+    "Rust finds nearby candidates,"
+  ],
+  [
+    60.276,
+    62.675,
+    "then solves competing matches together."
+  ],
+  [
+    64.32,
+    66.709,
+    "On ninety thousand simulated detections,"
+  ],
+  [
+    66.709,
+    68.501,
+    "Trackpy took almost a second."
+  ],
+  [
+    68.691,
+    71.017,
+    "Our Rust port took thirty-six milliseconds."
+  ],
+  [
+    72.32,
+    73.81,
+    "Both found the same paths."
+  ],
+  [
+    74.0,
+    75.792,
+    "Now try the three gaps yourself."
+  ],
+  [
+    75.982,
+    78.777,
+    "How much memory keeps all sixty tracks together?"
   ]
 ]
