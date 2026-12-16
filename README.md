@@ -1,45 +1,75 @@
 # Trackpy-RS
 
-Link 2D and 3D detections across frames using Rust and Python. This preview implements the particle linking stage of Trackpy. Input is a table or sequence of positions. Image detection and feature refinement are outside its scope.
+A bead disappears for three frames. When it comes back, is it still particle 48? Give the linker three frames of memory and it keeps its ID. Reduce the search radius to 0.020 and the same bead falls just out of reach.
 
-[Interactive demo source](docs/index.html) · [36-second film](docs/trackpy-rs.mp4) · [Guide](docs/guide.html) · [Notebook](examples/first-tracks.ipynb) · [Validation](validation/REPORT.md)
+[Run the experiment](https://yonidavidson.github.io/trackpy-rs/#explore) · [Watch the 80-second film](https://yonidavidson.github.io/trackpy-rs/trackpy-rs.mp4) · [User guide](https://yonidavidson.github.io/trackpy-rs/guide.html) · [Notebook](examples/first-tracks.ipynb) · [Validation](validation/REPORT.md)
 
-![Trajectories of 60 simulated particles](docs/poster.png)
+[![The missing particle, an 80-second film about following one bead through a gap](docs/poster.jpg)](https://yonidavidson.github.io/trackpy-rs/#film)
 
-## Use the local build
+Trackpy-RS is an independent Rust port of Trackpy’s particle linking stage. Start with detected positions in a Python table or a stream of frames. Rust assigns one ID per observation, so you can measure displacement or group detections into trajectories. Keep using your existing detector for image processing and feature refinement.
 
-From the repository root, use a dedicated Python environment with NumPy and pandas. The offline helper expects Cargo, a Rust compiler and cached dependencies matching Cargo.lock. The current environment was created with system site packages enabled to reuse NumPy and pandas. There is no published wheel.
+## Try it from source
+
+Use Git, Python 3.12 and a current stable Rust toolchain on Linux or macOS. This is a source preview. The build helper runs offline after you fetch the locked dependencies.
 
 ```sh
-source .venv/bin/activate
+git clone https://github.com/yonidavidson/trackpy-rs.git
+cd trackpy-rs
+python3 -m venv .venv
+. .venv/bin/activate
+python -m pip install numpy pandas
+cargo fetch --locked
 sh tools/build.sh
 export PYTHONPATH="$PWD/python"
 python examples/quickstart.py
 ```
 
+## Bridge one missing frame
+
 ```python
 import pandas as pd
 import trackpy_rs as tp
 
-points = pd.DataFrame({"frame":[0,1,3], "x":[1.,1.3,1.6], "y":[0.,0.,0.]})
-assert tp.link(points, 1., memory=1).particle.tolist() == [0,0,0]
-assert tp.link(points, 1., memory=0).particle.tolist() == [0,0,1]
+points = pd.DataFrame({
+    "frame": [0, 1, 3],
+    "x": [1.0, 1.3, 1.6],
+    "y": [0.0, 0.0, 0.0],
+})
+for m in (0, 1):
+    tracks = tp.link(points, search_range=1.0, memory=m)
+    print(tracks.particle.tolist())
+# [0, 0, 1]
+# [0, 0, 0]
 ```
 
-The native API is Linker::new(&[radius_y, radius_x], memory) followed by step(frame, flat_coordinates). For 3D, supply three radii in coordinate order. Each step returns IDs in input order. Only the most recent observation of each live track is retained.
+Frame 2 is missing. With memory 1, the previous observation remains eligible when frame 3 arrives. The search radius still applies to displacement from the last observed position. The linker leaves the missing frame empty.
 
-## Reproduce
+Use `link_iter` to stream arrays and `link_many` to run independent movies concurrently. The Rust API starts with `Linker::new(&[radius_y, radius_x], memory)` followed by `step(frame, flat_coordinates)`. [See 3D examples and migration limits](https://yonidavidson.github.io/trackpy-rs/guide.html#api).
 
-Run `sh tools/check.sh` for the release build, solver checks, Python API tests, offline validation and fresh timings. The benchmark prints fresh results without changing the recorded baseline. Run `python tests/artifacts.py` and `node tests/site.js` for the demo and documentation checks. See the [report](validation/REPORT.md) for prerequisites and methodology.
+## What changes on microscope images?
 
-## Demo and site
+Run `python examples/water.py` on [925 detections](examples/bulk-water.csv) from two of Trackpy’s bulk-water frames. Raising the search radius from 2 to 4 pixels yields 447 linked pairs instead of 442. Increasing it to 8 adds none. Extra matches can be wrong, so inspect the images when choosing a radius. [Recreate the detections](https://yonidavidson.github.io/trackpy-rs/guide.html#water).
 
-Run `python examples/flow.py` to regenerate the trajectories. The known simulation identities verify the example and select the highlighted point. All track colors and totals use the inferred IDs. The playback data is precomputed.
+## What got faster?
 
-`python examples/film.py` renders the silent base film and poster using Pillow and FFmpeg with libx264. It replaces the existing MP4 with a silent base film. The included MP4 has English narration generated with Kokoro-ONNX (af_heart); the web player also offers optional on-device speech. No speech model or voice file is bundled. See [narration sources and reproduction](tools/film/README.md).
+On one Linux x86-64 runner the two Python streaming APIs grouped every detection into the same trajectories after ID normalization.
 
-The static site uses relative paths and docs/.nojekyll. Its intended GitHub Pages source is main, /docs. It works without an external CDN.
+| Synthetic movie | Detections | Trackpy with SciPy LSA | Trackpy-RS | Speedup |
+|---|---:|---:|---:|---:|
+| 2D | 90,007 | 980.19 ms | 36.49 ms | 26.9× |
+| 3D | 89,940 | 1,009.71 ms | 62.84 ms | 16.1× |
+
+Medians of seven timed runs over 100 frames. Timing includes iteration, linking and collection. It excludes image processing, input generation and correctness checks. Results depend on density, hardware and parameters. [Raw samples](validation/paired.json) · [Methods](validation/REPORT.md) · [Original run](https://github.com/yonidavidson/trackpy-rs/actions/runs/49913706548)
+
+## Reproduce the experiment
+
+- Run `sh tools/check.sh` for Rust and Python tests, the offline reference comparison and a standalone benchmark. See the [report](validation/REPORT.md) for the paired test.
+- Run `python examples/flow.py` to regenerate the simulated detections and the native reference IDs. The site passes only x and y to the Rust linker compiled to WebAssembly. Every parameter change reruns all 180 frames locally.
+- Run `rustup target add wasm32-unknown-unknown`, then `sh tools/web.sh` and `node tests/site.js` to rebuild and compare browser results against the native fixture.
+- Serve `docs/` with `python -m http.server 8000 --directory docs`. All assets are local. [Rebuild the film, captions and score](tools/film/README.md).
 
 ## Provenance
 
 The reference subset in validation/reference comes from [soft-matter/trackpy](https://github.com/soft-matter/trackpy/tree/15dda52abf8df856331ef525beca5474817db84a) and retains its [BSD license](validation/reference/LICENSE). The two empty package initializers isolate the linking modules. The offline loader changes imports in memory only. See also Crocker and Grier, [Methods of Digital Video Microscopy for Colloidal Studies](https://doi.org/10.1006/jcis.1996.0217). This project is independent of upstream Trackpy.
+
+The [microscopy table](examples/bulk-water.csv) derives from the same upstream [test video files](https://github.com/soft-matter/trackpy/tree/15dda52abf8df856331ef525beca5474817db84a/trackpy/tests/video). DM Sans, DM Mono and Fraunces are bundled with their [SIL Open Font Licenses](docs/fonts).

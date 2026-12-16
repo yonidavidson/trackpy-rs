@@ -1,38 +1,34 @@
-# Trackpy-RS narration
+# The missing particle
 
-Run commands from the repository root. No model, environment, audio or video is included. The original render used Linux x86-64, Python 3.12.16, Kokoro-82M v1.0 (full precision), af_heart, US English, speed 1.02 and FFmpeg. The media tools require ffmpeg and ffprobe on PATH.
+[Watch the 80-second film](https://yonidavidson.github.io/trackpy-rs/trackpy-rs.mp4) · [Transcript](narration.txt) · [English captions](trackpy-rs.vtt)
 
-## Source material
+The opening and closing streamlines are an illustration. The simulation, dropout close-up and timings use the same checked-in data as the website. The middle diagrams explain a search radius and the competing assignment from `tests/test_api.py`. The plot of frames 73 through 83 shows vertical position against time. The dashed segment joins real detections without adding values in the gap.
 
-- narration.txt contains the eight exact TTS inputs. Each nonempty line is a separate call. Blank lines separate four nine-second scenes. The two spellings “I D” are intentional.
-- cues.json records [start seconds, end seconds, caption] from the start of the movie. trackpy-rs.vtt is the equivalent English subtitle file. Captions use “ID”. These are clip boundaries including short lead-ins and tails, not word alignments.
-- The input is the original 36-second 1280 × 720 H.264 demo at 24 fps. The mux step copies its first video stream only. An already narrated copy works too. Existing audio and subtitles are ignored.
+## Rebuild the picture and sound
 
-## Recreate in an isolated environment
-
-These commands download dependencies and two assets only when run explicitly. The original PyPI install requested kokoro-onnx==0.6.1. The requirements file also pins the observed direct dependency versions. It is not a full transitive lockfile. Use Linux x86-64 for the closest match. No SoundFile package is needed.
+Run from the repository root with Linux x86-64, Python 3.12, FFmpeg with libx264, FFprobe and curl. The commands write new masters under `.film/` and leave the published MP4 alone. Use a clean work directory or a new output name for subsequent renders.
 
 ```sh
-set -e
 python3.12 -m venv .venv-film
 . .venv-film/bin/activate
-python -m pip --isolated install --index-url https://pypi.org/simple -r tools/film/requirements.txt
-python -m pip check
+python -m pip install -r tools/film/requirements.txt pillow==13.0.0 fonttools==4.69.1
 mkdir -p .film
 for f in kokoro-v1.0.onnx voices-v1.0.bin; do
   curl -fL "https://github.com/thewh1teagle/kokoro-onnx/releases/download/model-files-v1.0/$f" -o ".film/$f"
 done
-shasum -a 256 -c tools/film/models.sha256
+sha256sum -c tools/film/models.sha256
 python tools/film/voice.py
-sh tools/film/mux.sh docs/trackpy-rs.mp4 .film/trackpy-rs-narrated.mp4
+python tools/film/score.py
+python examples/film.py --proof
+python examples/film.py
+sh tools/film/mux.sh
 python tools/film/verify.py .film/trackpy-rs-narrated.mp4
-ffmpeg -hide_banner -i .film/trackpy-rs-narrated.mp4 -af ebur128=peak=true -vn -f null -
 ```
 
-On Linux, sha256sum -c tools/film/models.sha256 also works. Keep .film/ and .venv-film/ ignored by Git. The mux helper refuses to overwrite an existing output.
+The title animation follows 34 projected curves from [field.py](field.py). Run `python tools/film/field.py` to regenerate the poster background and paths in `docs/`. The normal render uses the checked-in image, paths and OFL webfonts. The optional `sh tools/film/assets.sh` refreshes fonts from Fontsource using npm in a clean work directory.
 
 ## Timing and checks
 
-Voice.py trims samples at amplitude 0.006 with 50 ms of leading and up to 100 ms of trailing padding. Each scene starts speech at +420 ms. The gap between calls is 320 ms. The original pairs were all under the 7.68 s compression threshold, so the secondary speed factor was 1. The waveform is 24 kHz mono PCM16 with per-clip peak 0.83. FFmpeg applies loudnorm and encodes 48 kHz AAC at a requested 160 kb/s. The original file measured −16.4 LUFS integrated and −1.5 dB true peak.
+The narration uses Kokoro-ONNX, af_heart, US English and speed 1.03. Each paragraph starts 320 ms into an eight-second scene. “Track pie” is a pronunciation hint for Trackpy. The synthesizer writes a 24 kHz mono stem. The stereo score is synthesized in [score.py](score.py). The mix uses FFmpeg loudness normalization before AAC encoding. The published render measured −16.3 LUFS integrated and −2.0 dB true peak. Models stay out of Git.
 
-The verifier checks the exact video payload, complete decoding, caption times and text, and non-silence for each cue. For the original render each decoded cue also correlated above 0.98 with its pre-encode waveform. Different platforms can produce slightly different timings. If the generated timings differ, inspect .film/cues.json and .film/voice.vtt before updating any reference files. Listen to the final MP4, especially the gap replays at 9 and 18 seconds. Disable any browser speech overlay when using embedded audio.
+The verifier decodes all 1,920 frames, checks stereo level and duration, and compares embedded and web captions with the cue sheet. A fresh voice render may vary across platforms. If timings change, inspect `.film/cues.json` and `.film/voice.vtt`, then update the checked-in cues, both VTT copies and the MP4 together. Check the scene transitions, particularly at 32 and 40 seconds. The site offers an optional local device voice when available and mutes the film while it is active.

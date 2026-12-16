@@ -90,6 +90,9 @@ function startLab(){
     el("focus").textContent=focus.t===frame-1?"ID "+focus.id:"Missing · last seen "+(focus.t+1);
     el("counter").textContent=String(frame).padStart(3,"0")+" / 180";
     el("frame").value=frame;
+    Array.from(el("trace").children).forEach((node,i)=>{
+      node.classList.toggle("current",gap.left+i===frame);
+    });
   }
   function summarize(){
     const index=t=>rows[t-1].findIndex(p=>p[2]===gap.bead);
@@ -99,6 +102,12 @@ function startLab(){
     const distance=Math.hypot(q[0]-p[0],q[1]-p[1]);
     const n=gap.right-gap.left-1;
     const total=new Set(ids.flat()).size;
+    el("before").textContent="F"+gap.left+" · ID "+a;
+    el("after").textContent="F"+gap.right+" · ID "+b;
+    el("gap-length").textContent=n+" missing";
+    el("trace").replaceChildren(...Array.from({length:n+2},()=>document.createElement("i")));
+    el("trace").classList.toggle("joined",a===b);
+    el("trace").parentElement.classList.toggle("split",a!==b);
     el("total").textContent=total.toLocaleString("en-US");
     el("change").textContent=a+" → "+b;
     el("message").textContent=a===b?

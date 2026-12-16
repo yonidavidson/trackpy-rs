@@ -65,7 +65,7 @@ jobs:
           python tools/film/verify.py
       - name: Run Chrome at four viewport sizes
         run: |
-          python -m http.server 8000 --bind 127.0.0.1 --directory docs &
+          python -m http.server 8000 --bind 127.0.0.1 --directory docs > /tmp/site.log 2>&1 &
           python tests/browser.py http://127.0.0.1:8000/
       - name: Inspect desktop and mobile layout
         if: always()
@@ -76,11 +76,11 @@ jobs:
           from playwright.sync_api import sync_playwright
           with sync_playwright() as p:
               chrome=p.chromium.launch(channel="chrome")
-              for w in [1366,390]:
+              for w in [1440,390]:
                   tab=chrome.new_page(viewport={"width":w,"height":875},reduced_motion="reduce")
                   tab.goto("http://127.0.0.1:8020/")
                   tab.evaluate("document.fonts.ready")
-                  for name,img in [('top',tab.screenshot(type="jpeg", quality=74)),('lab',tab.locator('#explore').screenshot(type="jpeg",quality=68))]:
+                  for name,img in [('results',tab.locator('#results').screenshot(type="jpeg", quality=64)),('lab',tab.locator('#explore').screenshot(type="jpeg",quality=68))]:
                       data = base64.b64encode(img).decode()
                       for i in range(0,len(data),3800):
                           print(f"review-{name}-{w} " + data[i:i+3800])

@@ -15,6 +15,8 @@ with sync_playwright() as p:
         assert page.evaluate("document.documentElement.scrollWidth<=innerWidth")
         expect(page.locator("#engine")).to_have_text("Rust · WebAssembly")
         if width in (1440,390):
+            page.locator("#motion").click()
+            expect(page.locator("#motion")).to_have_attribute("aria-label","Pause particle animation")
             page.locator("#watch").click()
             page.wait_for_function("document.querySelector('video').currentTime > 0")
             assert page.locator('video').evaluate('v=>v.duration')==80
@@ -23,10 +25,12 @@ with sync_playwright() as p:
             page.wait_for_function("document.querySelector('video').paused")
             page.locator('#memory').fill('3')
             expect(page.locator("#change")).to_have_text("48 → 48")
+            expect(page.locator("#trace.joined i")).to_have_count(5)
             page.locator('#memory').fill('5')
             expect(page.locator("#total")).to_have_text('60')
             page.locator('#radius').fill('20')
             expect(page.locator('#change')).not_to_have_text("48 → 48")
+            expect(page.locator(".strip.split")).to_be_visible()
             page.locator('#reset').click()
             for i in range(3):
                 page.locator('#gap').select_option(str(i))
@@ -41,6 +45,12 @@ with sync_playwright() as p:
             expect(page.locator('#speed')).to_have_text("16.1×")
             page.locator('[data-dim="2"]').click()
             expect(page.locator('#speed')).to_have_text("26.9×")
+        if width==320:
+            page.route('**/linker.js',lambda route:route.abort())
+            page.reload()
+            expect(page.locator('#engine')).to_contain_text("Saved runs")
+            page.locator('#memory').select_option('5')
+            expect(page.locator('#total')).to_have_text("60")
         page.goto(url+'guide.html')
         assert page.evaluate("document.documentElement.scrollWidth<=innerWidth")
         assert not errors,errors
