@@ -1,36 +1,173 @@
 <!doctype html>
-<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Trackpy-RS · Particle linking in Rust</title>
-<meta name="description" content="Explore how memory reconnects particle tracks across missing observations. A local Rust and Python experiment.">
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Trackpy-RS | Particle tracking in Rust and Python</title>
+<meta name="description" content="Link 2D and 3D detections into trajectories. Watch one particle disappear, then run the Rust linker in your browser to see what brings it back.">
+<meta name="theme-color" content="#06060e">
+<meta property="og:title" content="Trackpy-RS | The missing particle">
+<meta property="og:description" content="One bead vanishes for three frames. Does it come back with the same ID?">
+<meta property="og:image" content="https://yonidavidson.github.io/trackpy-rs/poster.jpg">
+<link rel="icon" href="./mark.svg">
+<link rel="preload" href="./fonts/fraunces-400-italic.woff" as="font" type="font/woff" crossorigin>
 <link rel="stylesheet" href="./style.css">
-<header><a class="brand" href="#top">◌ &nbsp; TRACKPY<span> / RS</span></a><nav><a href="#film">Film</a><a href="#results">Tests</a><a href="./guide.html">Guide ↗</a></nav></header>
-<main id="top">
-<section class="hero">
-<div>
-<p class="tag">RUST + PYTHON &nbsp; / &nbsp; 0.1 PREVIEW</p>
-<h1>When a particle<br>disappears<span>.</span></h1>
-<p>Does it get its old ID back? Follow 60 simulated particles as they rotate. Three drop out of view for two, three and five frames.</p>
-<fieldset><legend>Memory in frames</legend><div id="choices">
-<button data-m="0" aria-pressed="true">0</button><button data-m="1" aria-pressed="false">2</button><button data-m="2" aria-pressed="false">5</button>
-</div></fieldset>
-<div class="numbers"><div><strong id="total">63</strong>Final tracks</div><div><strong id="breaks">3</strong>Extra IDs</div><div><strong>180</strong>Frames</div></div>
-<p id="message" aria-live="polite"></p>
-</div>
-<div class="scope"><canvas width="1100" height="1100" id="plot" aria-label="Particle paths colored by inferred ID. A gold ring follows the particle missing from frames 77 to 79."></canvas>
-<div class="bar"><button id="play">Play</button><input aria-label="Frame" id="frame" type="range" min="1" max="180" value="86"><output id="counter">086 / 180</output></div>
-<div class="bar foot"><button id="gap">Replay first gap ↻</button><span id="focus"></span></div>
-</div></section>
-<section id="film"><p class="tag">01 &nbsp; / &nbsp; FILM &nbsp; · &nbsp; 00:36</p><h2>One gap, two outcomes</h2>
-<video controls playsinline preload="none" poster="./poster.png" src="./trackpy-rs.mp4" aria-label="Walkthrough of particle linking with narration and captions"></video>
-<p>The MP4 includes English narration. For optional on-device narration, mute the video first.</p>
-<button id="narrate" disabled>Enable narration</button>
-<p id="voice-status" role="status">Device speech unavailable. Read the transcript below.</p>
-<details><summary>Film transcript</summary><p>Each frame arrives in random order. Rust links the positions into paths. A particle vanishes for three frames. With memory zero, it returns with a new ID. Replay the same gap with memory five and the linker reconnects the path. Across three gaps, all 60 simulated particles keep their original IDs in this example.</p></details></section>
-<section id="results"><p class="tag">02 &nbsp; / &nbsp; VALIDATION</p><h2>What we measured</h2>
-<p>Median time for 100 synthetic frames through the Python streaming API, over seven timed runs on one arm64 Mac. Input generation and output checks are excluded.</p>
-<table><thead><tr><th>Dimensions</th><th>Detections</th><th>Median</th></tr></thead>
-<tbody><tr><td>2D</td><td>90,007</td><td>32.04 ms</td></tr><tr><td>3D</td><td>89,940</td><td>55.48 ms</td></tr></tbody></table>
-<p>All 100 synthetic sequences matched Trackpy’s recursive solver after ID normalization, using NumPy for neighbor search. A comparison with the stock SciPy and Numba backends is pending.</p>
-<a href="./results.json">Raw measurements ↗</a> &nbsp; <a href="./guide.html">Method and limitations ↗</a></section>
-</main><footer>Trackpy-RS &nbsp; / &nbsp; Independent implementation of particle linking &nbsp; · &nbsp; Synthetic data only</footer>
-<script src="./flow.js"></script><script src="./viewer.js"></script><script src="./narration.js"></script></html>
+</head>
+<body id="top">
+<a class="skip" href="#explore">Skip to experiment</a>
+<header class="wrap">
+  <a class="brand" href="#top"><img width="37" height="37" alt="" src="./mark.svg">trackpy-rs</a>
+  <nav aria-label="Main"><a class="wide" href="#explore">Experiment</a><a class="wide" href="#results">Benchmarks</a><a href="./guide.html">Guide</a><a class="git" href="https://github.com/yonidavidson/trackpy-rs">GitHub ↗</a></nav>
+</header>
+<main>
+  <section id="film" class="hero wrap">
+    <div class="field" aria-hidden="true">
+      <img src="./field.webp" width="1800" height="1500" fetchpriority="high" alt="">
+      <canvas id="orbit" width="1800" height="1500"></canvas>
+    </div>
+    <div class="intro">
+      <p class="eyebrow">Particle tracking &nbsp; / &nbsp; Rust + Python</p>
+      <h1>From dots<br><em>to paths.</em></h1>
+      <p class="lede">Follow a particle through a crowd, even when it disappears. Trackpy-RS links 2D and 3D detections across frames, right from Python.</p>
+      <div class="actions"><a id="watch" href="./trackpy-rs.mp4" aria-haspopup="dialog"><span class="play"></span>Watch film <time datetime="PT80S">1:20</time></a>
+      <a href="#explore">Try the demo <span aria-hidden="true">↓</span></a></div>
+    </div>
+    <button type="button" class="motion" id="motion" aria-label="Pause particle animation" hidden><span></span></button>
+  </section>
+  <dialog id="cinema" aria-label="The missing particle">
+    <button type="button" id="close" aria-label="Close film" autofocus>×</button>
+    <video controls playsinline preload="none" poster="./poster.jpg" src="./trackpy-rs.mp4" aria-label="The missing particle, narrated in English">
+      <track kind="captions" label="English" srclang="en" src="./trackpy-rs.vtt">
+    </video>
+    <div class="film-tools"><button type="button" id="narrate" hidden>Use device voice</button><a href="./trackpy-rs.mp4" download>Download MP4 ↓</a></div>
+  </dialog>
+  <section id="explore" class="wrap section">
+    <div class="section-line"><p class="eyebrow">01 &nbsp; / &nbsp; Interactive experiment</p><span class="engine" id="engine">Loading Rust…</span></div>
+    <h2>Is it the <em>same particle?</em></h2>
+    <p class="lead">A bead disappears after frame 76. A dot returns at frame 80. Give the linker three frames of memory and watch what happens to the gold track.</p>
+    <noscript>Enable JavaScript to run the experiment. The film and <a href="./guide.html">guide</a> also explain the three gaps.</noscript>
+    <div class="lab">
+      <div class="scope">
+        <div class="plot-area">
+          <div class="scope-note"><span>2D &nbsp; / &nbsp; SIMULATION</span><span id="focus">ID 60</span></div>
+          <canvas id="plot" width="1080" height="920" role="img" aria-label="Rotating particles, with the selected bead in gold. Dashed segments connect detections across gaps."></canvas>
+        </div>
+        <div class="transport">
+          <button id="play" type="button" aria-label="Play simulation"><span class="play"></span></button>
+          <input id="frame" type="range" min="1" max="180" value="85" aria-label="Simulation frame">
+          <output id="counter" for="frame">085 / 180</output>
+        </div>
+      </div>
+      <div class="panel">
+        <div class="line"><label for="gap">Follow a gap</label><button class="link" type="button" id="replay">↻ Replay gap</button></div>
+        <select id="gap">
+          <option value="0">Bead A · Frames 77–79</option>
+          <option value="1">Bead B · Frames 116–117</option>
+          <option value="2">Bead C · Frames 141–145</option>
+        </select>
+        <div class="line"><label for="memory">Memory</label><output id="memval" for="memory">0 frames</output></div>
+        <input type="range" min="0" max="6" value="0" id="memory">
+        <div class="line"><label for="radius">Search radius</label><output id="radval" for="radius">0.060</output></div>
+        <input type="range" min="10" max="90" step="1" value="60" id="radius" aria-describedby="units">
+        <small id="units">A radius of 0.060 spans 6% of the field width.</small>
+        <div class="outcome" aria-live="polite">
+          <div><span>At the gap</span><strong id="change">48 → 60</strong></div>
+          <div><span>Final tracks</span><strong id="total">63</strong></div>
+          <p id="message"></p>
+        </div>
+        <div class="line buttons"><button class="link" type="button" id="reset">Reset</button><button class="link" type="button" id="save">Export CSV ↓</button></div>
+      </div>
+    </div>
+    <details><summary>How to read this experiment</summary>
+      <p>The simulation starts with 60 beads. We shuffle each frame and hide one bead at a time for three, two and five frames. Only coordinates reach the linker. We use the known identities to keep the highlight on the same bead and check its assigned ID before and after a gap.</p>
+      <p>The ring stays at the last observed position during a gap. Dashes show an inferred link across missing frames. No intermediate positions are measured or added. The total counts every distinct ID over all 180 frames, including tracks that end early.</p>
+      <p>Try memory 5 with the original radius. All 60 beads keep their IDs. Now shrink the radius to 0.020. The first bead moved about 0.0206, just beyond reach. Memory keeps a candidate available, but the same distance rule still applies.</p>
+      <p>Rust runs locally through WebAssembly. The export includes a one-based frame number, normalized x and y, the inferred particle ID and the simulation identity. <a href="https://github.com/yonidavidson/trackpy-rs/blob/main/examples/flow.py">Simulation source ↗</a></p>
+    </details>
+  </section>
+  <section class="wrap section" id="method">
+    <p class="eyebrow">02 &nbsp; / &nbsp; How it works</p>
+    <h2>Why does one ID <em>matter?</em></h2>
+    <p class="lead">To measure how far a bead moved, you need to know which positions belong together. A broken track can hide a long journey. A wrong match can invent one.</p>
+    <div class="steps">
+      <div><svg viewBox="0 0 300 104" aria-hidden="true"><path d="M22 78H275M22 44H275M22 10H275"/><g><circle cx="42" cy="64" r="6"/><circle cx="144" cy="26" r="6"/><circle cx="241" cy="52" r="6"/></g><g class="gold"><circle cx="80" cy="33" r="6"/><circle cx="181" cy="65" r="6"/></g></svg>
+      <h3>Start with positions</h3><p>Give Python a table or a stream of coordinates. Use your own detector or Trackpy’s <code>locate</code> to find those points in images first.</p></div>
+      <div><svg viewBox="0 0 300 104" aria-hidden="true"><circle class="zone" cx="117" cy="48" r="45"/><path d="M117 48L146 32M117 48L99 68"/><g><circle cx="146" cy="32" r="6"/><circle cx="99" cy="68" r="6"/><circle cx="228" cy="68" r="6"/></g><circle class="gold" cx="117" cy="48" r="6"/></svg>
+      <h3>Find nearby matches</h3><p>Rust searches grid cells near the last position. Memory keeps an unseen bead eligible. The radius limits how far it can move.</p></div>
+      <div><svg viewBox="0 0 300 104" aria-hidden="true"><path d="M33 23L144 73M33 73L144 23"/><g><path d="M33 23L144 23L253 48"/><circle cx="33" cy="23" r="6"/><circle cx="144" cy="23" r="6"/><circle cx="253" cy="48" r="6"/></g><g class="gold"><path d="M33 73L144 73L253 82"/><circle cx="33" cy="73" r="6"/><circle cx="144" cy="73" r="6"/><circle cx="253" cy="82" r="6"/></g></svg>
+      <h3>Resolve competing claims</h3><p>When two beads could claim the same dot, Rust considers the group together. Each detection gets one ID. You get the tracks back in Python.</p></div>
+    </div>
+    <a class="link" href="./guide.html#water">See what happens on microscope images ↗</a>
+  </section>
+  <section id="results" class="wrap section">
+    <div class="section-line"><p class="eyebrow">03 &nbsp; / &nbsp; Benchmarks</p><div class="switch" role="group" aria-label="Benchmark dimension"><button type="button" data-dim="2" aria-pressed="true">2D</button><button type="button" data-dim="3" aria-pressed="false">3D</button></div></div>
+    <h2>Same paths. <em>Less time.</em></h2>
+    <div class="chart" aria-live="polite">
+      <div><strong id="speed">26.9×</strong><p id="sample">faster on 90,007 detections</p></div>
+      <div class="bars">
+        <div class="line"><span>Trackpy · SciPy LSA</span><b id="old">980.19 ms</b></div><div class="bar"></div>
+        <div class="line"><span>Trackpy-RS</span><b id="new">36.49 ms</b></div><div class="bar"><div id="fast"></div></div>
+      </div>
+    </div>
+    <p>The two Python streaming APIs received the same 100 synthetic frames. Both grouped every detection into the same trajectories after ID normalization. Timings are medians of seven runs on one Linux x86-64 runner.</p>
+    <details><summary>What did the benchmark include?</summary>
+      <p>We timed linking and collecting the IDs. Generating inputs, finding particles in images and checking outputs were outside the timer. The pinned Trackpy modules used SciPy’s neighbor search and linear sum assignment. Each engine warmed up once, then took turns going first. Speed depends on density, hardware and settings.</p>
+      <table><thead><tr><th>Movie</th><th>Detections</th><th>Trackpy</th><th>Trackpy-RS</th></tr></thead>
+      <tbody><tr><td>2D</td><td>90,007</td><td>980.19 ms</td><td>36.49 ms</td></tr><tr><td>3D</td><td>89,940</td><td>1,009.71 ms</td><td>62.84 ms</td></tr></tbody></table>
+      <p>These measurements cover two examples. Agreement with Trackpy checks the port. It cannot establish which physical bead produced a dot.</p>
+      <p><a href="./paired.json">Raw samples ↗</a> &nbsp; <a href="https://github.com/yonidavidson/trackpy-rs/blob/main/validation/REPORT.md">Validation report ↗</a></p>
+    </details>
+  </section>
+  <section id="start" class="wrap section">
+    <p class="eyebrow">04 &nbsp; / &nbsp; Quickstart</p>
+    <h2>Link your <em>first track.</em></h2>
+    <p class="lead">Build the source preview on macOS or Linux with Git, Python 3.12 and a current stable Rust toolchain.</p>
+    <div class="snippet"><button type="button" class="copy">Copy</button><pre><code>git clone https://github.com/yonidavidson/trackpy-rs.git
+cd trackpy-rs
+python3 -m venv .venv
+. .venv/bin/activate
+python -m pip install numpy pandas
+cargo fetch --locked
+sh tools/build.sh
+export PYTHONPATH="$PWD/python"
+python examples/quickstart.py</code></pre></div>
+    <details open><summary>Bridge one missing frame in Python</summary>
+      <div class="snippet"><button type="button" class="copy">Copy</button><pre><code>import pandas as pd
+import trackpy_rs as tp
+
+points = pd.DataFrame({
+    "frame": [0, 1, 3],
+    "x": [1.0, 1.3, 1.6],
+    "y": [0.0, 0.0, 0.0],
+})
+for m in (0, 1):
+    tracks = tp.link(points, search_range=1.0, memory=m)
+    print(tracks.particle.tolist())
+# [0, 0, 1]
+# [0, 0, 0]</code></pre></div>
+    </details>
+    <div class="links"><a href="./guide.html">User guide ↗</a><a href="https://github.com/yonidavidson/trackpy-rs/blob/main/examples/first-tracks.ipynb">Notebook ↗</a><a href="https://github.com/yonidavidson/trackpy-rs">Source ↗</a></div>
+  </section>
+  <details class="wrap transcript"><summary>Film transcript and credits</summary>
+    <p>If a particle vanishes for a moment, how do you know it's the same one when it comes back?</p>
+    <p>Imagine a microscope recording these sixty moving beads. Each frame gives us positions, in no particular order.</p>
+    <p>To measure how far a bead travels, we need to connect those dots across time. That's particle linking.</p>
+    <p>Watch number forty-eight. We see it in frame seventy-six. Then, for three frames, there's no detection.</p>
+    <p>At frame eighty, a dot appears nearby. With no memory, the linker gives it a new number. Sixty.</p>
+    <p>Now keep the last position for three missing frames. The dot is close enough, and forty-eight keeps its number.</p>
+    <p>Memory buys time. The search radius sets the distance. Make it too wide, and a different bead could take that number.</p>
+    <p>Python hands the positions to Rust. Rust finds nearby candidates, then solves competing matches together.</p>
+    <p>On ninety thousand simulated detections, Trackpy took almost a second. Our Rust port took thirty-six milliseconds.</p>
+    <p>Both found the same paths. Now try the three gaps yourself. How much memory keeps all sixty tracks together?</p>
+    <p>The opening and closing streams are illustrations. The simulation uses the 60-bead example above. The timing uses the 2D benchmark. Narration uses Kokoro’s af_heart voice. <a href="https://github.com/yonidavidson/trackpy-rs/tree/main/tools/film">Film sources ↗</a></p>
+  </details>
+</main>
+<footer class="wrap"><a href="#top">trackpy-rs ↑</a><span>Independent port of Trackpy’s linking stage</span><a href="./trackpy-rs.mp4" download>Download film ↓</a></footer>
+<script src="./paths.js"></script>
+<script src="./site.js"></script>
+<script src="./narration.js"></script>
+<script src="./flow.js"></script>
+<script src="./linker.js"></script>
+<script src="./viewer.js"></script>
+</body>
+</html>

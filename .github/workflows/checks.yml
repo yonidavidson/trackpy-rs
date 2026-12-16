@@ -11,10 +11,10 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
         with:
           persist-credentials: false
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v6
         with:
           python-version: '3.12'
       - name: Prepare the source build
@@ -25,6 +25,12 @@ jobs:
           cargo fetch --locked
       - name: Test the solver, Python API and recursive reference
         run: sh tools/check.sh
+      - name: Verify notebook, water sample, website data and relative links
+        env:
+          PYTHONPATH: python:validation/reference
+        run: |
+          .venv/bin/python examples/quickstart.py
+          .venv/bin/python tests/artifacts.py
       - name: Compare both streaming APIs and check every label
         env:
           PYTHONPATH: python:validation/reference
@@ -33,12 +39,50 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
         with:
           persist-credentials: false
+      - run: node tests/site.js
       - run: rustup target add wasm32-unknown-unknown
       - run: sh tools/web.sh
-      - uses: actions/upload-artifact@v4
+      - run: node tests/site.js
+  browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v6
         with:
-          name: browser-linker
-          path: docs/linker.js
+          persist-credentials: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - run: python -m pip install playwright numpy
+      - name: Verify the movie
+        run: |
+          if ! command -v ffmpeg >/dev/null; then
+            sudo apt-get update -qq && sudo apt-get install -y ffmpeg
+          fi
+          python tools/film/verify.py
+      - name: Run Chrome at four viewport sizes
+        run: |
+          python -m http.server 8000 --bind 127.0.0.1 --directory docs &
+          python tests/browser.py http://127.0.0.1:8000/
+      - name: Inspect desktop and mobile layout
+        if: always()
+        run: |
+          python -m http.server 8020 --bind 127.0.0.1 --directory docs > /dev/null 2>&1 &
+          python - <<'PY'
+          import base64
+          from playwright.sync_api import sync_playwright
+          with sync_playwright() as p:
+              chrome=p.chromium.launch(channel="chrome")
+              for w in [1366,390]:
+                  tab=chrome.new_page(viewport={"width":w,"height":875},reduced_motion="reduce")
+                  tab.goto("http://127.0.0.1:8020/")
+                  tab.evaluate("document.fonts.ready")
+                  for name,img in [('top',tab.screenshot(type="jpeg", quality=74)),('lab',tab.locator('#explore').screenshot(type="jpeg",quality=68))]:
+                      data = base64.b64encode(img).decode()
+                      for i in range(0,len(data),3800):
+                          print(f"review-{name}-{w} " + data[i:i+3800])
+              chrome.close()
+          PY

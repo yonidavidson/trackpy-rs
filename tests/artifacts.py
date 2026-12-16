@@ -1,24 +1,58 @@
+"""Run with PYTHONPATH=python:validation/reference after the release build."""
 from pathlib import Path
 import json
 from html.parser import HTMLParser
+import statistics
 import sys
-sys.path.insert(0,'examples')
+sys.path[:0]=['examples', 'validation']
 from flow import generate
+import water
+from compare import trial
 
 class Check(HTMLParser):
+    def __init__(self,page):
+        super().__init__()
+        self.ids=set()
+        self.links=[]
+        self.feed(page.read_text())
+
     def handle_starttag(self, tag, attrs):
         for key, url in attrs:
-            if key in ('href','src','poster') and not url.startswith('#'):
-                assert url.startswith('./') and (Path('docs')/url.split('#')[0]).is_file(),url
-for page in Path('docs').glob('*.html'):
-    Check().feed(page.read_text())
+            if key=="id":
+                assert url not in self.ids, url
+                self.ids.add(url)
+            if key in ('href','src','poster') and not url.startswith('https://'):
+                self.links.append(url)
+
+pages={page:Check(page) for page in Path('docs').glob('*.html')}
+for page, info in pages.items():
+    for url in info.links:
+        target,_,fragment=url.partition('#')
+        dest=page.parent/target if target else page
+        assert dest.is_file(),url
+        if fragment:
+            assert fragment in pages[dest].ids,url
 assert Path('docs/.nojekyll').exists()
-assert Path('docs/results.json').read_bytes()==Path('validation/results.json').read_bytes()
-for result in json.loads(Path('docs/results.json').read_text())['runs']:
-    for s in [str(result['median_ms']),format(result['detections'],',')]:
-        assert s in Path('docs/index.html').read_text()
+for name in ('results.json','paired.json'):
+    assert (Path('docs')/name).read_bytes()==(Path('validation')/name).read_bytes()
+home=Path('docs/index.html').read_text()
+for result in json.loads(Path('docs/paired.json').read_text())['runs']:
+    assert format(result['detections'],',') in home
+    for engine, samples in result['seconds'].items():
+        assert len(samples)==7
+        median=statistics.median(samples)*1000
+        assert abs(median-result['median_ms'][engine])<1e-6
+        assert f'{median:,.2f} ms' in home
 assert json.loads(Path('docs/flow.js').read_text().strip()[11:-1])==generate()
+data=water.pd.read_csv(water.TABLE)
+assert data.groupby("frame").size().tolist()==[465,460]
+frames=[part[['y','x']].to_numpy() for _,part in data.groupby('frame')]
+for radius,expected in zip((2,4,8),[(442,.487),(447,.491),(447,.491)]):
+    n,step=water.measure(data,radius)
+    assert (n,round(step,3))==expected
+    trial(frames,float(radius),0,'lsa',0)
+    print(radius,n,step)
 scope={}
 for cell in json.loads(Path('examples/first-tracks.ipynb').read_text())['cells']:
     if cell['cell_type']=='code':exec(''.join(cell['source']),scope)
-print("Local page references, published measurements, regenerated trajectories and notebook code passed.")
+print("Page links, timings, simulation, microscopy and notebook passed.")
