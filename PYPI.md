@@ -55,3 +55,7 @@ This alpha uses linear assignment and keeps up to ten sources per detection. Tie
 On independently annotated [red blood cell videos](https://doi.org/10.3390/data8060106), a 16-pixel search recovered 14,853 of 14,912 adjacent links in a U-shaped channel but only 909 of 5,460 in faster flow through slits. A 20-pixel drift estimate raised the second count to 5,197 at the same radius. These exploratory checks start from annotated positions. [Methods, errors and comparisons with PyPI Trackpy 0.7](https://github.com/yonidavidson/trackpy-rs/blob/main/validation/REPORT.md)
 
 Trackpy-RS is an independent, AI-assisted port of the linking stage of [Trackpy](https://github.com/soft-matter/trackpy). Image detection and refinement stay with your existing tools.
+
+## License
+
+The original implementation is licensed under BSD-3-Clause. Both the license and upstream Trackpy notice are included in the distribution.

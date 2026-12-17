@@ -18,7 +18,8 @@ classifiers = [
     "Programming Language :: Rust",
     "Topic :: Scientific/Engineering :: Physics",
 ]
-license-files = ["THIRD_PARTY_NOTICE.txt"]
+license = "BSD-3-Clause"
+license-files = ["LICENSE", "THIRD_PARTY_NOTICE.txt"]
 
 [project.urls]
 Homepage = "https://yonidavidson.github.io/trackpy-rs/"

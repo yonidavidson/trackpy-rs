@@ -121,3 +121,7 @@ Medians of seven timed runs over 100 frames. Timing includes iteration, linking 
 The reference subset in validation/reference comes from [soft-matter/trackpy](https://github.com/soft-matter/trackpy/tree/15dda52abf8df856331ef525beca5474817db84a) and retains its [BSD license](validation/reference/LICENSE). The two empty package initializers isolate the linking modules. The offline loader changes imports in memory only. See also Crocker and Grier, [Methods of Digital Video Microscopy for Colloidal Studies](https://doi.org/10.1006/jcis.1996.0217). This project is independent of upstream Trackpy.
 
 The [microscopy table](examples/bulk-water.csv) derives from the same upstream [test video files](https://github.com/soft-matter/trackpy/tree/15dda52abf8df856331ef525beca5474817db84a/trackpy/tests/video). DM Sans, DM Mono and Fraunces are bundled with their [SIL Open Font Licenses](docs/fonts).
+
+## License
+
+The original Trackpy-RS implementation is available under the [BSD 3-Clause License](LICENSE). The [upstream Trackpy notice](THIRD_PARTY_NOTICE.txt) remains in effect for upstream material. Bundled fonts, data and reference code retain their respective terms.
