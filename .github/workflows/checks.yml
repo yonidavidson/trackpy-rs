@@ -1,7 +1,7 @@
 name: Check particle linking
 on:
   push:
-    branches: [main]
+    branches: [main, "release/**"]
   pull_request:
   workflow_dispatch:
 permissions:
@@ -35,6 +35,12 @@ jobs:
         env:
           PYTHONPATH: python:validation/reference
         run: .venv/bin/python validation/paired.py
+      - name: Compare the installed PyPI Trackpy default with the Rust build
+        env:
+          PYTHONPATH: python
+        run: |
+          .venv/bin/python -m pip install trackpy==0.7
+          .venv/bin/python validation/public.py --check-only
   web:
     runs-on: ubuntu-latest
     timeout-minutes: 5

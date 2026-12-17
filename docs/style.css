@@ -103,7 +103,7 @@ details p,details table{margin-bottom:20px}
 .bars b{font-size:16px}
 .bar{height:13px;border-radius:10px;background:var(--lilac);margin:12px 0 28px}
 .bar:last-child{background:#242237;margin-bottom:0}
-#fast{background:var(--gold);width:3.72%;border-radius:inherit;height:100%}
+#fast{background:var(--gold);width:6.90%;border-radius:inherit;height:100%}
 table{width:min(100%,740px);border-collapse:collapse;font-size:16px;text-align:left}
 th,td{border-bottom:1px solid var(--line);padding:10px 12px 10px 0}
 th{color:var(--lilac)}
@@ -243,3 +243,16 @@ footer{padding:34px 0 42px;border:0}
 #chapter{font-size:14px;width:auto;max-width:100%;margin:0;padding:8px}
 .film-tools{width:min(96vw,740px);justify-content:center;flex-wrap:wrap;gap:8px 20px}
 @media(max-width:520px){#chapter{flex-basis:86%}.film-tools{gap:12px}}
+
+.link-bars{margin:36px 0 26px}
+.link-bars b{font:17px Code,monospace;color:var(--text)}
+.link-bars .track{height:18px;margin:10px 0 22px;background:#29243e;border-radius:9px}
+.link-bars .track div{border-radius:inherit;height:100%}
+#plain-bar{width:16.648%;background:var(--lilac)}
+#drift-bar{width:95.183%;background:var(--gold)}
+#start details+p{margin-top:24px}
+#labels .switch button{white-space:nowrap;padding-inline:clamp(8px,1.2vw,16px)}
+@media(max-width:540px){
+  #results table{font-size:12px;font-variant-numeric:tabular-nums}
+  #results td,#results th{padding-right:4px;overflow-wrap:anywhere}
+}

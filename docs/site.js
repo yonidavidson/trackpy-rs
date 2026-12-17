@@ -158,7 +158,26 @@
     radii.forEach((b,i)=>b.onclick=()=>showSteps(WATER[i]));
     showSteps(WATER[0]);
   }
-  const cases=[[2,90007,980.192503000012,36.49396600002319],[3,89940,1009.7094019999986,62.83726200001638]];
+  // Counts from validation/annotated.json. No true IDs enter the linker.
+  const scores={16:[909,5197,27],32:[4391,5459,1],48:[5219,5459,1]};
+  const sizes=document.querySelectorAll("[data-rbc]");
+  sizes.forEach(button=>button.onclick=()=>{
+    sizes.forEach(el=>el.setAttribute("aria-pressed",String(el===button)));
+    const radius=Number(button.dataset.rbc);
+    const [plain,drift,wrong]=scores[radius];
+    for(const [name,n] of [["plain",plain],["drift",drift]]){
+      byId(name+"-n").textContent=n.toLocaleString("en-US");
+      byId(name+"-bar").style.width=(100*n/5460)+"%";
+    }
+    byId("rbc-recall").textContent=(100*drift/5460).toFixed(radius===16?1:2)+"%";
+    byId("rbc-wrong").textContent=wrong;
+    byId("rbc-missed").textContent=5460-drift;
+    byId("rbc-tip").textContent=radius===16
+      ?"The cells often travel farther than 16 pixels per frame. Starting the search 20 pixels downstream brings most of them back within reach."
+      :radius===32?"Prediction recovers all but one labelled pair. The same radius around the last position misses 1,069 pairs."
+      :"Increasing the radius from 32 to 48 pixels adds no correct links with prediction. The plain search still misses 241 pairs.";
+  });
+  const cases=[[2,90007,706.7658199999869,48.77764600007595],[3,89940,689.4676529999515,83.7383809999892]];
   const buttons=document.querySelectorAll("[data-dim]");
   buttons.forEach(b=>b.onclick=()=>{
     buttons.forEach(x=>x.setAttribute("aria-pressed",String(x===b)));

@@ -23,10 +23,10 @@
 <p class="eyebrow">Trackpy-RS &nbsp; / &nbsp; User guide</p>
 <h1>Which dots<br><em>belong together?</em></h1>
 <p class="lead">Do beads move freely through a gel, or stay close to where they started? To compare them you need two observations of the same bead. This guide takes you from a table of detections to a measurement, then shows how to check whether that measurement depends on the linking settings.</p>
-<div class="links"><a href="#install">Install</a><a href="#water">Microscopy</a><a href="#api">API</a><a href="#migration">Migration</a></div>
+<div class="links"><a href="#install">Install</a><a href="#water">Microscopy</a><a href="#api">API</a><a href="#motion">Prediction</a><a href="#migration">Migration</a></div>
 <h2 id="install">Install Trackpy-RS</h2>
 <p>Use standard CPython 3.10 or later in a virtual environment. <a href="https://pypi.org/project/trackpy-rs/">PyPI</a> hosts prebuilt wheels for Linux with glibc (x86-64 and ARM64), macOS (Intel and Apple silicon) and Windows (x86-64). The release includes a source archive for other platforms. Compiling it requires stable Rust.</p>
-<pre><code>python -m pip install trackpy-rs
+<pre><code>python -m pip install --upgrade trackpy-rs
 python -c "import trackpy_rs as tp; print(tp.__version__)"</code></pre>
 <p>Install <code>trackpy-rs</code> with a hyphen and import <code>trackpy_rs</code> with an underscore. Pip installs NumPy and pandas automatically. For a manual install, <a href="./wheels/index.html">download the wheel for your platform</a>.</p>
 <details><summary>Build from a checkout or run the repository examples</summary>
@@ -79,15 +79,55 @@ for radius in (2, 4):
 <pre><code>python -m pip install scipy
 python examples/water.py --rebuild</code></pre></details>
 <h2 id="api">Choose an interface</h2>
-<p><code>link(f, search_range, pos_columns=None, t_column="frame", memory=0)</code> returns a stable time-sorted copy with a particle column. Frame numbers are cast to integers. Default columns are y, x or z, y, x. Pass radii in that order for unequal axis scales. <code>link_df</code> is an alias.</p>
+<p><code>link(f, search_range, pos_columns=None, t_column="frame", memory=0)</code> returns a stable time-sorted copy with a particle column. Supply whole frame numbers in the signed 64-bit range. Missing, fractional, infinite and out-of-range values raise an error. Convert timestamps to frame indices explicitly using your acquisition timing. Default columns are y, x or z, y, x. Pass radii in that order for unequal axis scales. <code>link_df</code> is an alias.</p>
 <p><code>link_iter(frames, search_range, memory=0)</code> yields (frame, IDs) in detection order. Use finite N × 2 or N × 3 arrays, or (frame, array) pairs with strictly increasing integer times. Use an empty array shaped (0, dimensions) for a blank frame.</p>
 <p><code>link_many(movies, search_range, workers=2)</code> runs independent movies on separate threads. Each starts a new sequence of IDs. Frames of one movie remain sequential. The native step releases the Python GIL.</p>
-<h2>How assignment works</h2>
-<p>Rust scales coordinates by each search radius, groups points into grid cells and keeps the ten nearest sources per destination within a strict unit distance. Each connected group gets a rectangular assignment problem. Missing edges cost one. The Hungarian solver minimizes total squared distance and discards unit-cost matches.</p>
-<p>Ambiguous ties and points exactly at the cutoff can differ from Trackpy. IDs are local labels. Compare trajectory membership after relabeling. Components with more than 2,048 points on their smaller side or more than 8 million matrix entries return an error. This preview has no predictors, arbitrary distance metrics, adaptive search or image preprocessing.</p>
+<h2 id="motion">What if the sample is flowing?</h2>
+<p>In the <a href="./index.html#labels">slit-channel experiment</a>, many cells move more than 16 pixels between images. We estimated a 20-pixel step in x from the most frequent displacement between detections in consecutive frames. Centering the same search downstream recovered 5,197 of 5,460 annotated pairs, up from 909. This small example uses the same predictor.</p>
+<pre><code>import numpy as np
+import trackpy_rs as tp
 
+def downstream(t, particles):
+    return [p.pos + np.array([0., 20.]) * (t - p.t)
+            for p in particles]
+
+frames = [np.array([[5., 2.]]), np.array([[5., 24.]])]
+assert list(tp.link_iter(frames, 16))[-1][1] == [1]
+assert list(tp.link_iter(frames, 16, predictor=downstream))[-1][1] == [0]</code></pre>
+<p>The callback receives the actual target frame and the eligible sources. Each exposes <code>p.pos</code>, <code>p.t</code> and <code>p.track.id</code>. Return one finite position per source in the same order and coordinate units. The example uses y, x. Memory keeps the last observation. You manage any predictor state, including velocity updates. Shared callbacks in <code>link_many</code> must be thread-safe.</p>
+<h2 id="distance">What if the field wraps around?</h2>
+<p>A particle leaving one side of a periodic simulation can reappear on the other. Here, positions 9.8 and 0.2 in a box of width 10 are only 0.4 units apart.</p>
+<pre><code>import numpy as np
+import trackpy_rs as tp
+
+def periodic(a, b):
+    return np.linalg.norm((a - b + 5) % 10 - 5)
+
+frames = [[[9.8, 0.]], [[0.2, 0.]]]
+assert list(tp.link_iter(frames, .5, dist_func=periodic))[-1][1] == [0]</code></pre>
+<p>Use a scalar radius with <code>dist_func</code>. Return one finite nonnegative distance per pair in the same units. A Python metric evaluates every source against every destination, up to 8 million pairs per frame. Prediction runs first if supplied. The standard speed measurements use the native Euclidean grid.</p>
+<h2 id="adaptive">Crowded regions</h2>
+<p>With <code>adaptive_stop</code> set, a connected group with more than 15 sources gets a smaller search radius. Other groups keep their own radius. Each retry multiplies all radii by <code>adaptive_step</code> (default 0.95), stopping at the requested minimum on the smallest axis. If the group stays too large at the minimum or after 1,024 retries, linking raises <code>ValueError</code>. A tighter search can break real tracks. Inspect the results before adopting it.</p>
+<pre><code>import numpy as np
+import trackpy_rs as tp
+
+line = np.column_stack((np.arange(16) * .8, np.zeros(16)))
+frames = [line, line + .01]
+tracks = list(tp.link_iter(frames, 1., adaptive_stop=.25, adaptive_step=.5))
+assert tracks[0][1] == tracks[1][1]</code></pre>
+<h2>How assignment works</h2>
+<p>Rust indexes points in grid cells and keeps up to ten nearest eligible sources per detection. The normalized distance includes the radius itself. For each connected group the Hungarian solver minimizes total squared distance, giving missing edges a penalty just above one. A matrix with more than 2,048 points on its smaller side or over 8 million entries triggers a size limit.</p>
+<p>IDs are local labels. Compare trajectory membership after relabeling. Ties, numerical tolerances, candidate limits and solver choices can still produce different assignments. Image preprocessing and feature detection stay in your existing workflow.</p>
 <h2 id="migration">Moving a Trackpy workflow</h2>
-<p>Keep your image processing and feature extraction code. Replace just the linking call on a small representative movie. Check that your time column holds whole frames. A jump in frame number consumes memory even when the missing rows are absent. A repeated or decreasing time in a stream raises an error.</p>
+<p>Version 0.1.1 accepts exact-radius matches and rejects fractional frames. For a table or <code>Linker.step</code>, the jump from frame 1 to 4 consumes two missing frames. For a numbered <code>link_iter</code> or <code>link_many</code> stream, the default now follows Trackpy 0.7 and counts only supplied arrays. An explicit empty frame counts. Set <code>gap_policy="frames"</code> to retain 0.1.0 stream behavior. Repeated or decreasing stream times raise an error.</p>
+<pre><code>import numpy as np
+import trackpy_rs as tp
+
+p = np.zeros((1, 2))
+movie = [(1, p), (4, p)]
+assert list(tp.link_iter(movie, 1))[-1][1] == [0]
+assert list(tp.link_iter(movie, 1, gap_policy="frames"))[-1][1] == [1]</code></pre>
+<p>Replace just the linking call on a representative movie before switching your analysis.</p>
 <pre><code>import pandas as pd
 import trackpy_rs as tp
 

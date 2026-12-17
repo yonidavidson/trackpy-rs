@@ -6,18 +6,26 @@ How freely can a bead move inside a gel? How fast can a microscopic robot swim? 
 
 [![What can a bead tell us? A narrated film about measuring motion](docs/poster.jpg)](https://yonidavidson.github.io/trackpy-rs/#film)
 
-Trackpy-RS is an independent Rust port of Trackpy’s particle linking stage. Start with detected positions in a Python table or a stream of frames. Rust assigns one ID per observation, so you can measure displacement or group detections into trajectories. Keep using your existing detector for image processing and feature refinement.
+Trackpy-RS is an independent, AI-assisted Rust port of Trackpy’s particle linking stage. Start with detected positions in a Python table or a stream of frames. Rust assigns one ID per observation, so you can measure displacement or group detections into trajectories. Keep using your existing detector for image processing and feature refinement.
 
 ## Install from PyPI
 
 Use standard CPython 3.10 or newer. [Trackpy-RS on PyPI](https://pypi.org/project/trackpy-rs/) provides wheels for Linux with glibc on x86-64 and ARM64, macOS on Intel and Apple silicon, and Windows on x86-64.
 
 ```sh
-python -m pip install trackpy-rs
+python -m pip install --upgrade trackpy-rs
 python -c "import trackpy_rs as tp; print(tp.__version__)"
 ```
 
 Install `trackpy-rs` with a hyphen and import `trackpy_rs` with an underscore. [GitHub releases](https://github.com/yonidavidson/trackpy-rs/releases) include the same files and their SHA-256 checksums. The sample data and notebook live in the [examples folder](examples/). [Wheel checks and release process](releases/README.md)
+
+## Upgrading to 0.1.1
+
+- Points exactly on the radius are eligible. Fractional frames and invalid times raise an error before any conversion.
+- Numbered `link_iter` and `link_many` streams now count supplied arrays like Trackpy 0.7. For 0.1.0 behavior set `gap_policy="frames"`. Tables and direct `Linker.step` calls still count skipped numbers. Empty frames count in either mode.
+- Use a `predictor` for drift, `dist_func` for a custom metric, or `adaptive_stop` and `adaptive_step` for local radius reduction. See [runnable examples](https://yonidavidson.github.io/trackpy-rs/guide.html#motion). Python metrics compare each pair and have a separate performance cost.
+
+This is an alpha release. Check a representative movie before changing a research pipeline. Ties and crowded scenes can yield different IDs.
 
 ## What researchers measure
 
@@ -73,7 +81,24 @@ Use `link_iter` to stream arrays and `link_many` to run independent movies concu
 
 Run `python examples/water.py` on [925 detections](examples/bulk-water.csv) from two of Trackpy’s bulk-water frames. Raising the search radius from 2 to 4 pixels yields 447 linked pairs instead of 442. Increasing it to 8 adds none. Extra matches can be wrong, so inspect the images when choosing a radius. [Recreate the detections](https://yonidavidson.github.io/trackpy-rs/guide.html#water).
 
+## Did we recover the annotated tracks?
+
+We removed identities and shuffled detections from two [independently annotated videos](https://doi.org/10.3390/data8060106). A 16-pixel search recovered 14,853 of 14,912 consecutive pairs in a U-shaped channel. In a faster slit channel the same setting recovered only 909 of 5,460. Estimating drift from the first ten frames raised that to 5,197, with 27 wrong links. These are exploratory linking results on supplied detections. [Compare settings interactively](https://yonidavidson.github.io/trackpy-rs/#labels) · [All errors and raw data sources](validation/REPORT.md)
+
 ## What got faster?
+
+For the standard [PyPI Trackpy 0.7](https://pypi.org/project/trackpy/0.7/) install without optional Numba, we left both Python linking strategies at their defaults. Trackpy-RS 0.1.1 produced the same trajectories after relabeling.
+
+| Synthetic movie | Detections | Trackpy 0.7 | Trackpy-RS | Speedup |
+|---|---:|---:|---:|---:|
+| 2D | 90,007 | 706.77 ms | 48.78 ms | 14.5× |
+| 3D | 89,940 | 689.47 ms | 83.74 ms | 8.2× |
+
+These are seven-run medians on one Linux x86-64 machine. [Raw timings](validation/public.json) · [Optional Numba comparison](validation/public-numba.json) · [Reproduction and limits](validation/REPORT.md)
+
+### Earlier film benchmark
+
+The film used a separate run against a pinned development snapshot with SciPy linear assignment.
 
 On one Linux x86-64 runner the two Python streaming APIs grouped every detection into the same trajectories after ID normalization.
 

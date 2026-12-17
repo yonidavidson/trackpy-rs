@@ -45,7 +45,7 @@ jobs:
             jq -e '.conclusion=="success" and .path==".github/workflows/wheels.yml" and .event!="pull_request"' "$RUNNER_TEMP/build.json"
             commit=$(jq -er .head_sha "$RUNNER_TEMP/build.json")
             git merge-base --is-ancestor "$commit" HEAD
-            git diff --exit-code "$commit" HEAD -- Cargo.toml Cargo.lock build.rs pyproject.toml PYPI.md THIRD_PARTY_NOTICE.txt src python tests/test_api.py
+            git diff --exit-code "$commit" HEAD -- Cargo.toml Cargo.lock build.rs pyproject.toml PYPI.md LICENSE THIRD_PARTY_NOTICE.txt src python tests/test_api.py
             echo "run=$run" >> "$GITHUB_OUTPUT"
           fi
           [[ "$TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]
@@ -91,6 +91,12 @@ jobs:
         with:
           name: ${{ needs.verify.outputs.bundle }}
           path: dist
+      - name: Read release notes from the tagged source
+        uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+          path: source
+          sparse-checkout: releases
       - name: Create the release with exactly the tested files
         env:
           GH_TOKEN: ${{ github.token }}
@@ -102,9 +108,14 @@ jobs:
             gh release download "$TAG" -R "$GITHUB_REPOSITORY" -D ../previous -p '*.whl' -p '*.tar.gz'
             (cd ../previous && sha256sum *.whl *.tar.gz) | diff - SHA256SUMS
           else
+            notes="../source/releases/$TAG/NOTES.md"
+            if [[ ! -f "$notes" ]]; then
+              notes="$RUNNER_TEMP/release-notes.md"
+              echo "Rust particle linking for Python. See https://yonidavidson.github.io/trackpy-rs/#start for installation." > "$notes"
+            fi
             gh release create "$TAG" -R "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" \
               --title "Trackpy-RS $TAG" \
-              --notes "Rust particle linking for Python. Install a wheel with python -m pip install PATH_TO_WHEEL or see https://yonidavidson.github.io/trackpy-rs/#start for the quickstart. Includes five CPython wheels, a source distribution and SHA-256 checksums." \
+              --notes-file "$notes" \
               *.whl *.tar.gz SHA256SUMS
           fi
   publish:

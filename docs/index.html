@@ -118,7 +118,7 @@
       </div>
     </div>
     <p>With a wider search the median barely moves, but the mean squared displacement rises <strong>25%</strong>. A 3-pixel step contributes nine times as much as a 1-pixel step. The longer matches deserve a closer look. These two frames alone can’t tell us which matches are right.</p>
-    <div class="links"><a href="./guide.html#water">Reproduce the calculation ↗</a><a href="#explore">Test with known identities ↓</a></div>
+    <div class="links"><a href="./guide.html#water">Reproduce the calculation ↗</a><a href="#labels">Check real identities ↓</a></div>
   </section>
   <section id="explore" class="wrap section">
     <div class="section-line"><p class="eyebrow">03 &nbsp; / &nbsp; Interactive experiment</p><span class="engine" id="engine">Loading Rust…</span></div>
@@ -183,31 +183,71 @@
     </div>
     <a class="link" href="./guide.html#water">See what happens on microscope images ↗</a>
   </section>
+  <section id="labels" class="wrap section">
+    <p class="eyebrow">05 &nbsp; / &nbsp; Labelled microscopy</p>
+    <h2>Did we follow <em>the right cell?</em></h2>
+    <p class="lead">Researchers marked individual red blood cells as they flowed through two tiny channels. We hid their IDs, shuffled the positions and asked the linker to put the tracks back together.</p>
+    <div class="measurement">
+      <div class="distribution">
+        <div class="line"><span>Slit channel · search radius</span>
+          <div class="switch" role="group" id="slit-radius" aria-label="Slit channel radius in pixels">
+            <button type="button" data-rbc="16" aria-pressed="true">16 px</button>
+            <button type="button" data-rbc="32" aria-pressed="false">32 px</button>
+            <button type="button" data-rbc="48" aria-pressed="false">48 px</button>
+          </div>
+        </div>
+        <div class="link-bars" aria-live="polite">
+          <div class="line"><span>Last position</span><b id="plain-n">909</b></div>
+          <div class="track"><div id="plain-bar"></div></div>
+          <div class="line"><span>Predicted position</span><b id="drift-n">5,197</b></div>
+          <div class="track"><div id="drift-bar"></div></div>
+        </div>
+        <p>Correct links out of 5,460 labelled pairs</p>
+      </div>
+      <div class="reading" aria-live="polite" aria-atomic="true">
+        <div class="eyebrow">With motion prediction</div>
+        <strong id="rbc-recall">95.2%</strong>
+        <div class="line"><span>Wrong links</span><b id="rbc-wrong">27</b></div>
+        <div class="line"><span>Missed links</span><b id="rbc-missed">263</b></div>
+        <p id="rbc-tip">The cells often travel farther than 16 pixels per frame. Starting the search 20 pixels downstream brings most of them back within reach.</p>
+      </div>
+    </div>
+    <p>In the slower U-shaped channel, a 16-pixel search already recovered 14,853 of 14,912 links without prediction. A good radius depends on how far the cells travel between exposures.</p>
+    <details><summary>How did we score the 450 frames?</summary>
+      <p>We used the centers of the annotated boxes in <a href="https://doi.org/10.3390/data8060106">Cimrák et al. (2023)</a>. We removed four boxes with duplicate IDs, then compared adjacent frames with zero memory. A link is correct when both boxes have the same annotated ID. The percentage shows the fraction of all labelled links recovered.</p>
+      <p>The drift estimate comes from the most common displacement bin in the first ten frames of the slit video. These exploratory settings use the same movie for estimation and scoring. The annotations are partial. These results evaluate linking given positions, leaving detection quality and full-track accuracy open.</p>
+      <p><a href="./guide.html#motion">Try the predictor ↗</a> &nbsp; <a href="https://github.com/yonidavidson/trackpy-rs/blob/main/validation/annotated.json">See every setting and both implementations ↗</a></p>
+    </details>
+  </section>
   <section id="results" class="wrap section">
-    <div class="section-line"><p class="eyebrow">05 &nbsp; / &nbsp; Benchmarks</p><div class="switch" role="group" aria-label="Benchmark dimension"><button type="button" data-dim="2" aria-pressed="true">2D</button><button type="button" data-dim="3" aria-pressed="false">3D</button></div></div>
+    <div class="section-line"><p class="eyebrow">06 &nbsp; / &nbsp; Benchmarks</p><div class="switch" role="group" aria-label="Benchmark dimension"><button type="button" data-dim="2" aria-pressed="true">2D</button><button type="button" data-dim="3" aria-pressed="false">3D</button></div></div>
     <h2>Same paths. <em>Less time.</em></h2>
     <p class="lead">Is the result sensitive to the radius? What about memory? Each combination means another pass through the same movie. We timed that part of the workflow.</p>
     <div class="chart" aria-live="polite">
-      <div><strong id="speed">26.9×</strong><p id="sample">faster on 90,007 detections</p></div>
+      <div><strong id="speed">14.5×</strong><p id="sample">faster on 90,007 detections</p></div>
       <div class="bars">
-        <div class="line"><span>Trackpy · SciPy LSA</span><b id="old">980.19 ms</b></div><div class="bar"></div>
-        <div class="line"><span>Trackpy-RS</span><b id="new">36.49 ms</b></div><div class="bar"><div id="fast"></div></div>
+        <div class="line"><span>Trackpy 0.7 · PyPI</span><b id="old">706.77 ms</b></div><div class="bar"></div>
+        <div class="line"><span>Trackpy-RS</span><b id="new">48.78 ms</b></div><div class="bar"><div id="fast"></div></div>
       </div>
     </div>
-    <p>The two Python streaming APIs received the same 100 synthetic frames. Both grouped every detection into the same trajectories after ID normalization. Timings are medians of seven runs on one Linux x86-64 runner.</p>
+    <p>We installed Trackpy 0.7 from PyPI without optional Numba and compared its default linker with Trackpy-RS 0.1.1 on the same 100 synthetic frames. Both grouped every detection into the same trajectories after ID normalization. Timings are medians of seven runs on one Linux x86-64 runner.</p>
     <details><summary>What did the benchmark include?</summary>
-      <p>We timed linking and collecting the IDs. Generating inputs, finding particles in images and checking outputs were outside the timer. The pinned Trackpy modules used SciPy’s neighbor search and linear sum assignment. Each engine warmed up once, then took turns going first. Speed depends on density, hardware and settings.</p>
+      <p>We timed linking and collecting the IDs. Generating inputs, finding particles in images and checking outputs were outside the timer. We used a radius of 1 and two frames of memory, leaving the linking strategy at its default. Each engine warmed up once, then took turns going first. Speed depends on density, hardware and settings.</p>
+      <table><thead><tr><th>Movie</th><th>Detections</th><th>Trackpy</th><th>Trackpy-RS</th></tr></thead>
+      <tbody><tr><td>2D</td><td>90,007</td><td>706.77 ms</td><td>48.78 ms</td></tr><tr><td>3D</td><td>89,940</td><td>689.47 ms</td><td>83.74 ms</td></tr></tbody></table>
+      <p><a href="./public.json">PyPI timing samples ↗</a></p>
+      <p>The film reports an earlier comparison with a pinned development snapshot of Trackpy using SciPy linear assignment. That separate run gave 26.9× in 2D and 16.1× in 3D.</p>
       <table><thead><tr><th>Movie</th><th>Detections</th><th>Trackpy</th><th>Trackpy-RS</th></tr></thead>
       <tbody><tr><td>2D</td><td>90,007</td><td>980.19 ms</td><td>36.49 ms</td></tr><tr><td>3D</td><td>89,940</td><td>1,009.71 ms</td><td>62.84 ms</td></tr></tbody></table>
       <p>These measurements cover two examples. Agreement with Trackpy checks the port. It cannot establish which physical bead produced a dot.</p>
-      <p><a href="./paired.json">Raw samples ↗</a> &nbsp; <a href="https://github.com/yonidavidson/trackpy-rs/blob/main/validation/REPORT.md">Validation report ↗</a></p>
+      <p><a href="./paired.json">Earlier timing samples ↗</a> &nbsp; <a href="https://github.com/yonidavidson/trackpy-rs/blob/main/validation/REPORT.md">Validation report ↗</a></p>
     </details>
   </section>
   <section id="start" class="wrap section">
-    <p class="eyebrow">06 &nbsp; / &nbsp; Quickstart</p>
+    <p class="eyebrow">07 &nbsp; / &nbsp; Quickstart</p>
     <h2>Link your <em>first track.</em></h2>
     <p class="lead">Install from <a href="https://pypi.org/project/trackpy-rs/">PyPI</a> with standard CPython 3.10 or later. Wheels are available for Linux, macOS and Windows.</p>
-    <div class="snippet"><button type="button" class="copy">Copy</button><pre><code>python -m pip install trackpy-rs
+    <div class="snippet"><button type="button" class="copy">Copy</button><pre><code>python -m pip install --upgrade trackpy-rs
 python -c "import trackpy_rs as tp; print(tp.__version__)"</code></pre></div>
     <details open><summary>Bridge one missing frame in Python</summary>
       <div class="snippet"><button type="button" class="copy">Copy</button><pre><code>import pandas as pd
@@ -224,6 +264,7 @@ for m in (0, 1):
 # [0, 0, 1]
 # [0, 0, 0]</code></pre></div>
     </details>
+    <p>Upgrading from 0.1.0? Numbered streams now count supplied arrays, and exact-radius matches are eligible. <a class="link" href="./guide.html#migration">Review the migration notes ↗</a></p>
     <div class="links"><a href="./guide.html">User guide ↗</a><a href="./wheels/index.html">Downloads ↗</a><a href="https://github.com/yonidavidson/trackpy-rs/blob/main/examples/first-tracks.ipynb">Notebook ↗</a><a href="https://github.com/yonidavidson/trackpy-rs">Source ↗</a></div>
   </section>
   <details class="wrap transcript"><summary>Film transcript and credits</summary>

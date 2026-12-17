@@ -34,7 +34,7 @@ for page, info in pages.items():
         if fragment:
             assert fragment in pages[dest].ids,url
 assert Path('docs/.nojekyll').exists()
-for name in ('results.json','paired.json'):
+for name in ('results.json','paired.json','public.json'):
     assert (Path('docs')/name).read_bytes()==(Path('validation')/name).read_bytes()
 home=Path('docs/index.html').read_text()
 for result in json.loads(Path('docs/paired.json').read_text())['runs']:
@@ -65,3 +65,27 @@ scope={}
 for cell in json.loads(Path('examples/first-tracks.ipynb').read_text())['cells']:
     if cell['cell_type']=='code':exec(''.join(cell['source']),scope)
 print("Page links, timings, simulation, microscopy and notebook passed.")
+
+
+# Cross-check the public comparator and interactive chart against recorded data.
+import html
+import re
+script = Path("docs/site.js").read_text()
+cases = json.loads(re.search(r"const cases=(.*?);", script)[1])
+for row, run in zip(cases, json.loads(Path("validation/public.json").read_text())["runs"], strict=True):
+    assert row[:2] == [run["dim"], run["detections"]]
+    for key, value in zip(("trackpy","trackpy_rs"), row[2:], strict=True):
+        assert len(run["seconds"][key]) == 7
+        assert abs(statistics.median(run["seconds"][key])*1000 - value) < 1e-6
+        assert f"{value:,.2f} ms" in home
+slits, channel = json.loads(Path("validation/annotated.json").read_text())["results"]
+assert slits["frames"] + channel["frames"] == 450
+assert slits["detections"] + channel["detections"] == 20863
+for radius in (16, 32, 48):
+    plain, drift = [r["trackpy_rs"] for r in slits["runs"] if r["radius_px"] == radius]
+    assert f"{radius}:[{plain['correct']},{drift['correct']},{drift['wrong']}]" in script
+    assert drift["correct"] + drift["missed"] == 5460
+guide = Path("docs/guide.html").read_text()
+for code in re.findall(r"<pre><code>(import .*?)</code></pre>", guide, re.S):
+    exec(html.unescape(code), {})
+print("Public timings, annotated results and Python guide examples passed.")
