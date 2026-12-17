@@ -5,7 +5,7 @@ edition = "2021"
 license = "BSD-3-Clause"
 include = [
     "Cargo.lock", "build.rs", "src/**/*.rs", "pyproject.toml", "PYPI.md",
-    "LICENSE", "THIRD_PARTY_NOTICE.txt", "python/trackpy_rs/*.py", "tests/test_api.py",
+    "/LICENSE", "/THIRD_PARTY_NOTICE.txt", "python/trackpy_rs/*.py", "tests/test_api.py",
 ]
 
 [lib]

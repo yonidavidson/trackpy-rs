@@ -35,4 +35,4 @@ module-name = "trackpy_rs._native"
 python-source = "python"
 locked = true
 strip = true
-exclude = ["**/__pycache__/**", "**/*.pyc", "python/trackpy_rs/_native.so"]
+exclude = ["validation/**", "**/__pycache__/**", "**/*.pyc", "python/trackpy_rs/_native.so"]
