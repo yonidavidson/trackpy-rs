@@ -1,7 +1,9 @@
 """Link detections into trajectories without modifying the input table."""
 import operator
 import numpy as np
-from ._native import Linker
+from ._native import Linker, __version__
+
+__all__ = ["Linker", "link", "link_df", "link_iter", "link_many", "__version__"]
 
 def link_iter(coords_iter, search_range, *, memory=0, link_strategy="lsa"):
     """Yield (frame, ids) for arrays or explicitly numbered (frame, array) pairs."""

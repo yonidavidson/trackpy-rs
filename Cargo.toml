@@ -1,12 +1,19 @@
 [package]
-name="trackpy-rs"
-version="0.1.0"
-edition="2021"
+name = "trackpy-rs"
+version = "0.1.0"
+edition = "2021"
+include = [
+    "Cargo.lock", "build.rs", "src/**/*.rs", "pyproject.toml", "PYPI.md",
+    "THIRD_PARTY_NOTICE.txt", "python/trackpy_rs/*.py", "tests/test_api.py",
+]
+
 [lib]
-name="trackpy_rs"
-crate-type=["cdylib","rlib"]
+name = "trackpy_rs"
+crate-type = ["cdylib", "rlib"]
+
 [features]
-python=["dep:pyo3","dep:numpy"]
+python = ["dep:pyo3", "dep:numpy"]
+
 [dependencies]
-pyo3={version="0.29",optional=true,features=["extension-module"]}
-numpy={version="0.29",optional=true}
+pyo3 = { version = "0.29", optional = true, features = ["extension-module", "abi3-py310"] }
+numpy = { version = "0.29", optional = true }

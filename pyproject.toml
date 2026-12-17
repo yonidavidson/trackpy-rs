@@ -1,0 +1,37 @@
+[build-system]
+requires = ["maturin>=1.12,<2"]
+build-backend = "maturin"
+
+[project]
+name = "trackpy-rs"
+dynamic = ["version"]
+description = "Link 2D and 3D particle detections into trajectories with Rust and Python"
+readme = "PYPI.md"
+requires-python = ">=3.10"
+dependencies = ["numpy>=1.26", "pandas>=2.1.4"]
+keywords = ["particle tracking", "trackpy", "microscopy", "trajectories", "linear assignment"]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Intended Audience :: Science/Research",
+    "Programming Language :: Python :: 3 :: Only",
+    "Programming Language :: Python :: Implementation :: CPython",
+    "Programming Language :: Rust",
+    "Topic :: Scientific/Engineering :: Physics",
+]
+license-files = ["THIRD_PARTY_NOTICE.txt"]
+
+[project.urls]
+Homepage = "https://yonidavidson.github.io/trackpy-rs/"
+Documentation = "https://yonidavidson.github.io/trackpy-rs/guide.html"
+Source = "https://github.com/yonidavidson/trackpy-rs"
+Issues = "https://github.com/yonidavidson/trackpy-rs/issues"
+Releases = "https://github.com/yonidavidson/trackpy-rs/releases"
+
+[tool.maturin]
+bindings = "pyo3"
+features = ["python"]
+module-name = "trackpy_rs._native"
+python-source = "python"
+locked = true
+strip = true
+exclude = ["**/__pycache__/**", "**/*.pyc", "python/trackpy_rs/_native.so"]
