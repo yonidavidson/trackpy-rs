@@ -7,7 +7,7 @@ Link a table or stream of 2D or 3D detections into trajectories. Python handles 
 ## Install
 
 ```sh
-python -m pip install trackpy-rs
+python -m pip install --upgrade trackpy-rs
 ```
 
 Use standard CPython 3.10 or newer. Prebuilt wheels cover Linux with glibc on x86-64 and ARM64, macOS on Intel and Apple silicon, and Windows on x86-64. Building from source requires a current Rust toolchain.
@@ -42,6 +42,16 @@ print(list(link_iter(movie, (0.5, 1., 1.), memory=1)))  # [(5, [0]), (7, [0])]
 
 Use one radius per coordinate in the same order as the array. DataFrames default to y, x or z, y, x. For independent movies, use `link_many` to run multiple linkers concurrently.
 
-This preview uses a strict distance cutoff and considers up to ten candidate sources per detection. Check ties and crowded regions on representative data before migrating. Predictors, custom metrics, adaptive search and image refinement are outside this release.
+## Migrating from 0.1.0
 
-Trackpy-RS is independent of the [upstream Trackpy project](https://github.com/soft-matter/trackpy).
+- A point exactly on the radius is eligible. Frame numbers must be whole numbers in the signed 64-bit range. Fractional times raise an error.
+- Numbered streams now count each supplied array as one observation, as in Trackpy 0.7. Pass `gap_policy="frames"` to keep the 0.1.0 behavior. Tables and direct `Linker.step` calls still count skipped numbers. Explicit empty arrays consume memory in both modes.
+- Try `predictor(t, particles)` to predict motion before linking, `adaptive_stop` with `adaptive_step` to shrink crowded searches, or `dist_func(a, b)` for a custom distance. [Runnable examples and limits](https://yonidavidson.github.io/trackpy-rs/guide.html#motion).
+
+This alpha uses linear assignment and keeps up to ten sources per detection. Ties, near-boundary distances and dense scenes can produce different tracks. Verify identities on representative data before drawing scientific conclusions.
+
+## Does it follow the right cell?
+
+On independently annotated [red blood cell videos](https://doi.org/10.3390/data8060106), a 16-pixel search recovered 14,853 of 14,912 adjacent links in a U-shaped channel but only 909 of 5,460 in faster flow through slits. A 20-pixel drift estimate raised the second count to 5,197 at the same radius. These exploratory checks start from annotated positions. [Methods, errors and comparisons with PyPI Trackpy 0.7](https://github.com/yonidavidson/trackpy-rs/blob/main/validation/REPORT.md)
+
+Trackpy-RS is an independent, AI-assisted port of the linking stage of [Trackpy](https://github.com/soft-matter/trackpy). Image detection and refinement stay with your existing tools.

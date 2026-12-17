@@ -8,4 +8,6 @@ case "$(uname)" in
  Linux) ext=so ;;
  *) echo "Use a Unix build host" >&2; exit 1 ;;
 esac
-cp "target/release/libtrackpy_rs.$ext" python/trackpy_rs/_native.so
+tmp="python/trackpy_rs/_native.so.$$"
+cp "target/release/libtrackpy_rs.$ext" "$tmp"
+mv -f "$tmp" python/trackpy_rs/_native.so

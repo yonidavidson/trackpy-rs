@@ -1,0 +1,351 @@
+{
+  "revision": "fe7eb12cf2ea669f9683622268882b381a7a163c",
+  "trackpy": "0.7",
+  "trackpy_rs": "0.1.1",
+  "memory": 0,
+  "seed": 58,
+  "results": [
+    {
+      "sequence": "four_slits",
+      "frames": 150,
+      "detections": 5730,
+      "excluded": 0,
+      "tracks": 268,
+      "runs": [
+        {
+          "radius_px": 4,
+          "drift_yx": null,
+          "trackpy": {
+            "correct": 189,
+            "wrong": 11,
+            "missed": 5271,
+            "precision": 0.945,
+            "recall": 0.03461538461538462,
+            "f1": 0.06678445229681979
+          },
+          "trackpy_rs": {
+            "correct": 189,
+            "wrong": 11,
+            "missed": 5271,
+            "precision": 0.945,
+            "recall": 0.03461538461538462,
+            "f1": 0.06678445229681979
+          }
+        },
+        {
+          "radius_px": 8,
+          "drift_yx": null,
+          "trackpy": {
+            "correct": 350,
+            "wrong": 66,
+            "missed": 5110,
+            "precision": 0.8413461538461539,
+            "recall": 0.0641025641025641,
+            "f1": 0.1191286589516678
+          },
+          "trackpy_rs": {
+            "correct": 350,
+            "wrong": 66,
+            "missed": 5110,
+            "precision": 0.8413461538461539,
+            "recall": 0.0641025641025641,
+            "f1": 0.1191286589516678
+          }
+        },
+        {
+          "radius_px": 12,
+          "drift_yx": null,
+          "trackpy": {
+            "correct": 615,
+            "wrong": 221,
+            "missed": 4845,
+            "precision": 0.7356459330143541,
+            "recall": 0.11263736263736264,
+            "f1": 0.19536213468869124
+          },
+          "trackpy_rs": {
+            "correct": 615,
+            "wrong": 221,
+            "missed": 4845,
+            "precision": 0.7356459330143541,
+            "recall": 0.11263736263736264,
+            "f1": 0.19536213468869124
+          }
+        },
+        {
+          "radius_px": 16,
+          "drift_yx": null,
+          "trackpy": {
+            "correct": 909,
+            "wrong": 486,
+            "missed": 4551,
+            "precision": 0.6516129032258065,
+            "recall": 0.16648351648351647,
+            "f1": 0.26520787746170676
+          },
+          "trackpy_rs": {
+            "correct": 909,
+            "wrong": 486,
+            "missed": 4551,
+            "precision": 0.6516129032258065,
+            "recall": 0.16648351648351647,
+            "f1": 0.26520787746170676
+          }
+        },
+        {
+          "radius_px": 24,
+          "drift_yx": null,
+          "trackpy": {
+            "correct": 3038,
+            "wrong": 815,
+            "missed": 2422,
+            "precision": 0.78847651180898,
+            "recall": 0.5564102564102564,
+            "f1": 0.6524213465048856
+          },
+          "trackpy_rs": {
+            "correct": 3039,
+            "wrong": 814,
+            "missed": 2421,
+            "precision": 0.7887360498313003,
+            "recall": 0.5565934065934066,
+            "f1": 0.6526361000751637
+          }
+        },
+        {
+          "radius_px": 32,
+          "drift_yx": null,
+          "trackpy": {
+            "correct": 4391,
+            "wrong": 672,
+            "missed": 1069,
+            "precision": 0.8672723681611693,
+            "recall": 0.8042124542124542,
+            "f1": 0.8345528841585099
+          },
+          "trackpy_rs": {
+            "correct": 4391,
+            "wrong": 672,
+            "missed": 1069,
+            "precision": 0.8672723681611693,
+            "recall": 0.8042124542124542,
+            "f1": 0.8345528841585099
+          }
+        },
+        {
+          "radius_px": 40,
+          "drift_yx": null,
+          "trackpy": {
+            "correct": 4994,
+            "wrong": 382,
+            "missed": 466,
+            "precision": 0.9289434523809523,
+            "recall": 0.9146520146520146,
+            "f1": 0.9217423403469915
+          },
+          "trackpy_rs": {
+            "correct": 4994,
+            "wrong": 382,
+            "missed": 466,
+            "precision": 0.9289434523809523,
+            "recall": 0.9146520146520146,
+            "f1": 0.9217423403469915
+          }
+        },
+        {
+          "radius_px": 48,
+          "drift_yx": null,
+          "trackpy": {
+            "correct": 5219,
+            "wrong": 234,
+            "missed": 241,
+            "precision": 0.9570878415551073,
+            "recall": 0.9558608058608059,
+            "f1": 0.9564739301750206
+          },
+          "trackpy_rs": {
+            "correct": 5219,
+            "wrong": 234,
+            "missed": 241,
+            "precision": 0.9570878415551073,
+            "recall": 0.9558608058608059,
+            "f1": 0.9564739301750206
+          }
+        },
+        {
+          "radius_px": 64,
+          "drift_yx": null,
+          "trackpy": {
+            "error": "Subnetwork contains 32 points"
+          },
+          "trackpy_rs": {
+            "correct": 5246,
+            "wrong": 215,
+            "missed": 214,
+            "precision": 0.9606299212598425,
+            "recall": 0.9608058608058608,
+            "f1": 0.9607178829777493
+          }
+        },
+        {
+          "radius_px": 16,
+          "drift_yx": [
+            0,
+            20
+          ],
+          "trackpy": {
+            "correct": 5197,
+            "wrong": 27,
+            "missed": 263,
+            "precision": 0.9948315467075038,
+            "recall": 0.9518315018315018,
+            "f1": 0.9728566080119805
+          },
+          "trackpy_rs": {
+            "correct": 5197,
+            "wrong": 27,
+            "missed": 263,
+            "precision": 0.9948315467075038,
+            "recall": 0.9518315018315018,
+            "f1": 0.9728566080119805
+          }
+        },
+        {
+          "radius_px": 32,
+          "drift_yx": [
+            0,
+            20
+          ],
+          "trackpy": {
+            "correct": 5459,
+            "wrong": 1,
+            "missed": 1,
+            "precision": 0.9998168498168498,
+            "recall": 0.9998168498168498,
+            "f1": 0.9998168498168498
+          },
+          "trackpy_rs": {
+            "correct": 5459,
+            "wrong": 1,
+            "missed": 1,
+            "precision": 0.9998168498168498,
+            "recall": 0.9998168498168498,
+            "f1": 0.9998168498168498
+          }
+        },
+        {
+          "radius_px": 48,
+          "drift_yx": [
+            0,
+            20
+          ],
+          "trackpy": {
+            "correct": 5459,
+            "wrong": 1,
+            "missed": 1,
+            "precision": 0.9998168498168498,
+            "recall": 0.9998168498168498,
+            "f1": 0.9998168498168498
+          },
+          "trackpy_rs": {
+            "correct": 5459,
+            "wrong": 1,
+            "missed": 1,
+            "precision": 0.9998168498168498,
+            "recall": 0.9998168498168498,
+            "f1": 0.9998168498168498
+          }
+        }
+      ]
+    },
+    {
+      "sequence": "u_shape",
+      "frames": 300,
+      "detections": 15133,
+      "excluded": 4,
+      "tracks": 84,
+      "runs": [
+        {
+          "radius_px": 4,
+          "drift_yx": null,
+          "trackpy": {
+            "correct": 10160,
+            "wrong": 28,
+            "missed": 4752,
+            "precision": 0.9972516686297606,
+            "recall": 0.6813304721030042,
+            "f1": 0.8095617529880478
+          },
+          "trackpy_rs": {
+            "correct": 10161,
+            "wrong": 27,
+            "missed": 4751,
+            "precision": 0.9973498233215548,
+            "recall": 0.6813975321888412,
+            "f1": 0.8096414342629482
+          }
+        },
+        {
+          "radius_px": 8,
+          "drift_yx": null,
+          "trackpy": {
+            "correct": 13205,
+            "wrong": 41,
+            "missed": 1707,
+            "precision": 0.9969047259550052,
+            "recall": 0.8855284334763949,
+            "f1": 0.9379217273954116
+          },
+          "trackpy_rs": {
+            "correct": 13206,
+            "wrong": 40,
+            "missed": 1706,
+            "precision": 0.9969802204439075,
+            "recall": 0.8855954935622318,
+            "f1": 0.9379927551672704
+          }
+        },
+        {
+          "radius_px": 12,
+          "drift_yx": null,
+          "trackpy": {
+            "correct": 14690,
+            "wrong": 58,
+            "missed": 222,
+            "precision": 0.9960672633577434,
+            "recall": 0.985112660944206,
+            "f1": 0.9905596763317599
+          },
+          "trackpy_rs": {
+            "correct": 14692,
+            "wrong": 56,
+            "missed": 220,
+            "precision": 0.996202874966097,
+            "recall": 0.9852467811158798,
+            "f1": 0.9906945380984491
+          }
+        },
+        {
+          "radius_px": 16,
+          "drift_yx": null,
+          "trackpy": {
+            "correct": 14852,
+            "wrong": 56,
+            "missed": 60,
+            "precision": 0.9962436275825061,
+            "recall": 0.9959763948497854,
+            "f1": 0.9961099932930919
+          },
+          "trackpy_rs": {
+            "correct": 14853,
+            "wrong": 55,
+            "missed": 59,
+            "precision": 0.9963107056613899,
+            "recall": 0.9960434549356223,
+            "f1": 0.9961770623742455
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -1,6 +1,6 @@
 [package]
 name = "trackpy-rs"
-version = "0.1.0"
+version = "0.1.1"
 edition = "2021"
 include = [
     "Cargo.lock", "build.rs", "src/**/*.rs", "pyproject.toml", "PYPI.md",

@@ -1,5 +1,5 @@
 // Rectangular Hungarian algorithm. Each row is assigned one distinct column.
-// A cost of 1 represents a lost source. Rows are the smaller partition.
+// Missing edges cost just over one. Rows are the smaller partition.
 pub(crate) fn assign(cost: &[f64], n: usize, m: usize) -> Vec<usize> {
     debug_assert!(n <= m && n * m == cost.len());
     let mut u = vec![0.; n + 1];

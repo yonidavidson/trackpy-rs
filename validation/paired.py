@@ -9,12 +9,13 @@ import scipy
 from compare import canonical, movie, reference, rust
 
 
-def measure(dim, repeats=7):
+def measure(dim, repeats=7, strategy="lsa"):
     frames = movie(58, dim, 1000, 100)
     engines = {"trackpy": reference, "trackpy_rs": rust}
 
     def run(key):
-        return list(engines[key](frames, 1., memory=2, link_strategy="lsa"))
+        options = {} if strategy is None else {"link_strategy": strategy}
+        return list(engines[key](frames, 1., memory=2, **options))
 
     expected = canonical(run("trackpy"))
     assert len(expected) == len(frames)
