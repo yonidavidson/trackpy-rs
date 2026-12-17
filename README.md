@@ -8,16 +8,16 @@ A bead disappears for three frames. When it comes back, is it still particle 48?
 
 Trackpy-RS is an independent Rust port of Trackpy’s particle linking stage. Start with detected positions in a Python table or a stream of frames. Rust assigns one ID per observation, so you can measure displacement or group detections into trajectories. Keep using your existing detector for image processing and feature refinement.
 
-## Install 0.1.0
+## Install from PyPI
 
-Use standard CPython 3.10 or newer. The [GitHub release](https://github.com/yonidavidson/trackpy-rs/releases/tag/v0.1.0) provides wheels for Linux with glibc on x86-64 and ARM64, macOS on Intel and Apple silicon, and Windows on x86-64.
+Use standard CPython 3.10 or newer. [Trackpy-RS on PyPI](https://pypi.org/project/trackpy-rs/) provides wheels for Linux with glibc on x86-64 and ARM64, macOS on Intel and Apple silicon, and Windows on x86-64.
 
 ```sh
-python -m pip install --find-links https://yonidavidson.github.io/trackpy-rs/wheels/ trackpy-rs==0.1.0
+python -m pip install trackpy-rs
 python -c "import trackpy_rs as tp; print(tp.__version__)"
 ```
 
-The distribution is named `trackpy-rs`. Import it as `trackpy_rs`. The sample data and notebook live in the [examples folder](examples/). [Wheel checks and release process](releases/README.md)
+Install `trackpy-rs` with a hyphen and import `trackpy_rs` with an underscore. [GitHub releases](https://github.com/yonidavidson/trackpy-rs/releases) include the same files and their SHA-256 checksums. The sample data and notebook live in the [examples folder](examples/). [Wheel checks and release process](releases/README.md)
 
 ## Try it from source
 

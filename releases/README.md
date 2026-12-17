@@ -27,6 +27,6 @@ python -I -m unittest discover -s tests -v
 
 ## PyPI authorization
 
-The first upload uses a [pending Trusted Publisher](https://pypi.org/manage/account/publishing/) with project `trackpy-rs`, owner `yonidavidson`, repository `trackpy-rs`, workflow `publish.yml` and environment `pypi`. The repository does not require a PyPI password or long-lived token.
+[Trackpy-RS on PyPI](https://pypi.org/project/trackpy-rs/) trusts the `publish.yml` workflow in `yonidavidson/trackpy-rs` with the `pypi` environment. [Manage the publisher on PyPI](https://pypi.org/manage/project/trackpy-rs/settings/publishing/). The repository does not require a PyPI password or long-lived token.
 
-If GitHub already has the release but PyPI rejected authorization before any uploads, configure that publisher and rerun the failed job. Alternatively, run the publish workflow manually from main with the existing release tag. Manual runs check the GitHub release files against the committed hashes. If an upload was interrupted, inspect the files already on PyPI before proceeding. Never replace a published file in place.
+If GitHub already has the release but PyPI rejected authorization before any uploads, check the publisher settings and rerun the failed job. Alternatively, run the publish workflow manually from main with the existing release tag. Manual runs check the GitHub release files against the committed hashes. If an upload was interrupted, inspect the files already on PyPI before proceeding. Never replace a published file in place.

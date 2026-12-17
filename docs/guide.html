@@ -25,10 +25,10 @@
 <p class="lead">Start with one row per detection. The linker gives each observation a particle ID. Group by that ID to measure how far each object moves.</p>
 <div class="links"><a href="#install">Install</a><a href="#water">Microscopy</a><a href="#api">API</a><a href="#migration">Migration</a></div>
 <h2 id="install">Install Trackpy-RS</h2>
-<p>Use standard CPython 3.10 or later in a virtual environment. Version 0.1.0 has prebuilt wheels for Linux with glibc (x86-64 and ARM64), macOS (Intel and Apple silicon) and Windows (x86-64). The release includes a source archive for other platforms. Compiling it requires stable Rust.</p>
-<pre><code>python -m pip install --find-links https://yonidavidson.github.io/trackpy-rs/wheels/ trackpy-rs==0.1.0
+<p>Use standard CPython 3.10 or later in a virtual environment. <a href="https://pypi.org/project/trackpy-rs/">PyPI</a> hosts prebuilt wheels for Linux with glibc (x86-64 and ARM64), macOS (Intel and Apple silicon) and Windows (x86-64). The release includes a source archive for other platforms. Compiling it requires stable Rust.</p>
+<pre><code>python -m pip install trackpy-rs
 python -c "import trackpy_rs as tp; print(tp.__version__)"</code></pre>
-<p>Install <code>trackpy-rs</code> with a hyphen and import <code>trackpy_rs</code> with an underscore. The download page links to <a href="./wheels/index.html">the tested files</a>. NumPy and pandas are installed as dependencies.</p>
+<p>Install <code>trackpy-rs</code> with a hyphen and import <code>trackpy_rs</code> with an underscore. Pip installs NumPy and pandas automatically. For a manual install, <a href="./wheels/index.html">download the wheel for your platform</a>.</p>
 <details><summary>Build from a checkout or run the repository examples</summary>
 <p>The notebook and microscopy CSV are in the source repository. To follow the examples below, clone the repository and work from its root.</p>
 <pre><code>git clone --branch v0.1.0 https://github.com/yonidavidson/trackpy-rs.git
