@@ -35,7 +35,7 @@ def link(f, search_range, pos_columns=None, t_column="frame", **kwargs):
     if out.index.name == t_column:
         out.index.name += "_index"
     out[t_column] = out[t_column].astype(np.int64)
-    out.sort_values(t_column, kind="stable", inplace=True)
+    out = out.sort_values(t_column, kind="stable")
     times = out[t_column].to_numpy()
     data = np.ascontiguousarray(out[list(pos_columns)], dtype=float)
     starts = np.r_[0, np.flatnonzero(times[1:] != times[:-1])+1, len(times)]

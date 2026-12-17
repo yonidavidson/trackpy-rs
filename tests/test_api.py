@@ -10,6 +10,17 @@ class Linking(unittest.TestCase):
         self.assertEqual(tp.link(f,12).particle.tolist(),[0,1,1,2])
         self.assertNotIn("particle",f)
 
+    def test_stable_sort_preserves_input(self):
+        points = pd.DataFrame(
+            {"frame": [1, 0, 1, 0], "x": [5, 0, 0, 5], "y": [0, 0, 0, 0]},
+            index=pd.Index([9, 4, 2, 6], name="frame"),
+        )
+        original = points.copy()
+        tracks = tp.link(points, 1)
+        pd.testing.assert_frame_equal(points, original)
+        self.assertEqual(tracks.index.tolist(), [4, 6, 9, 2])
+        self.assertEqual(tracks.particle.tolist(), [0, 1, 1, 0])
+
     def test_memory(self):
         a = np.zeros((1,2))
         for gap in range(6):
