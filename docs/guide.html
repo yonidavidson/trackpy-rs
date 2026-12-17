@@ -23,18 +23,17 @@
 <p class="eyebrow">Trackpy-RS &nbsp; / &nbsp; User guide</p>
 <h1>Which dots<br><em>belong together?</em></h1>
 <p class="lead">Start with one row per detection. The linker gives each observation a particle ID. Group by that ID to measure how far each object moves.</p>
-<div class="links"><a href="#install">Build</a><a href="#water">Microscopy</a><a href="#api">API</a><a href="#migration">Migration</a></div>
-<h2 id="install">Build from source</h2>
-<p>Use macOS or Linux with Git, Python 3.12 and a recent stable Rust toolchain. Fetch dependencies once so the build helper can run offline. Use the same shell for the examples below.</p>
-<pre><code>git clone https://github.com/yonidavidson/trackpy-rs.git
-cd trackpy-rs
-python3 -m venv .venv
-. .venv/bin/activate
-python -m pip install numpy pandas
-cargo fetch --locked
-sh tools/build.sh
-export PYTHONPATH="$PWD/python"
-python examples/quickstart.py</code></pre>
+<div class="links"><a href="#install">Install</a><a href="#water">Microscopy</a><a href="#api">API</a><a href="#migration">Migration</a></div>
+<h2 id="install">Install Trackpy-RS</h2>
+<p>Use standard CPython 3.10 or later in a virtual environment. Version 0.1.0 has prebuilt wheels for Linux with glibc (x86-64 and ARM64), macOS (Intel and Apple silicon) and Windows (x86-64). The release includes a source archive for other platforms. Compiling it requires stable Rust.</p>
+<pre><code>python -m pip install --find-links https://yonidavidson.github.io/trackpy-rs/wheels/ trackpy-rs==0.1.0
+python -c "import trackpy_rs as tp; print(tp.__version__)"</code></pre>
+<p>Install <code>trackpy-rs</code> with a hyphen and import <code>trackpy_rs</code> with an underscore. The download page links to <a href="./wheels/index.html">the tested files</a>. NumPy and pandas are installed as dependencies.</p>
+<details><summary>Build from a checkout or run the repository examples</summary>
+<p>The notebook and microscopy CSV are in the source repository. To follow the examples below, clone the repository and work from its root.</p>
+<pre><code>git clone --branch v0.1.0 https://github.com/yonidavidson/trackpy-rs.git
+cd trackpy-rs</code></pre>
+<p>For a source build, install a current stable Rust toolchain, then run <code>python -m pip install .</code> here.</p></details>
 <h2 id="memory">Bridge a missing frame</h2>
 <pre><code>import pandas as pd
 import trackpy_rs as tp
@@ -53,7 +52,8 @@ for m in (0, 1):
 <p>The film uses a larger example. Frame labels there start at 1. The bead at (0.158301, 0.302100) in frame 76 reappears at (0.168472, 0.284193) in frame 80. Its displacement is about 0.0206. At radius 0.060, memory 3 reconnects ID 48. At 0.020 the bead is just out of reach.</p>
 <p><a href="./index.html#explore">Test the three gaps in the browser ↗</a></p>
 <h2 id="water">How far do the spots move?</h2>
-<p>Two 640 × 424 frames from Trackpy’s <a href="https://github.com/soft-matter/trackpy/tree/15dda52abf8df856331ef525beca5474817db84a/trackpy/tests/video">bulk-water test data</a> give 465 and 460 detections. A separate SciPy example finds bright local peaks and refines their centers. The <a href="https://github.com/yonidavidson/trackpy-rs/blob/main/examples/bulk-water.csv">bundled coordinates</a> let you repeat the linking step offline.</p>
+<p>Two 640 × 424 frames from Trackpy’s <a href="https://github.com/soft-matter/trackpy/tree/15dda52abf8df856331ef525beca5474817db84a/trackpy/tests/video">bulk-water test data</a> give 465 and 460 detections. A separate SciPy example finds bright local peaks and refines their centers. The <a href="https://github.com/yonidavidson/trackpy-rs/blob/main/examples/bulk-water.csv">coordinates in the repository</a> let you repeat the linking step offline.</p>
+<p>From the repository root, run the example with the installed package.</p>
 <pre><code>python examples/water.py</code></pre>
 <table><thead><tr><th>Radius</th><th>Linked pairs</th><th>Median step</th></tr></thead>
 <tbody><tr><td>2 px</td><td>442</td><td>0.487 px</td></tr><tr><td>4 px</td><td>447</td><td>0.491 px</td></tr><tr><td>8 px</td><td>447</td><td>0.491 px</td></tr></tbody></table>

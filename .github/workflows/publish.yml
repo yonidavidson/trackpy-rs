@@ -1,0 +1,173 @@
+name: Release verified distributions
+on:
+  push:
+    branches: [main]
+    paths: [releases/current.json]
+  workflow_dispatch:
+    inputs:
+      tag:
+        type: string
+        description: Existing GitHub release to publish to PyPI (vX.Y.Z)
+        required: true
+
+concurrency:
+  group: python-release
+  cancel-in-progress: false
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    if: github.ref == 'refs/heads/main' && github.repository == 'yonidavidson/trackpy-rs'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      actions: read
+    outputs:
+      tag: ${{ steps.source.outputs.tag }}
+      bundle: ${{ steps.source.outputs.bundle }}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - name: Select reviewed artifacts or an existing release
+        id: source
+        env:
+          TAG: ${{ inputs.tag }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if [[ "$GITHUB_EVENT_NAME" == push ]]; then
+            TAG=$(jq -er .tag releases/current.json)
+            run=$(jq -er .run releases/current.json)
+            [[ "$run" =~ ^[0-9]+$ ]]
+            gh api "repos/$GITHUB_REPOSITORY/actions/runs/$run" > "$RUNNER_TEMP/build.json"
+            jq -e '.conclusion=="success" and .path==".github/workflows/wheels.yml" and .event!="pull_request"' "$RUNNER_TEMP/build.json"
+            commit=$(jq -er .head_sha "$RUNNER_TEMP/build.json")
+            git merge-base --is-ancestor "$commit" HEAD
+            git diff --exit-code "$commit" HEAD -- Cargo.toml Cargo.lock build.rs pyproject.toml PYPI.md THIRD_PARTY_NOTICE.txt src python tests/test_api.py
+            echo "run=$run" >> "$GITHUB_OUTPUT"
+          fi
+          [[ "$TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          test -f "releases/$TAG/SHA256SUMS"
+          echo "bundle=publishable-$GITHUB_RUN_ATTEMPT" >> "$GITHUB_OUTPUT"
+          echo "tag=$TAG" >> "$GITHUB_OUTPUT"
+      - uses: actions/download-artifact@v7
+        if: github.event_name == 'push'
+        with:
+          name: verified-distributions
+          run-id: ${{ steps.source.outputs.run }}
+          github-token: ${{ github.token }}
+          path: dist
+      - name: For a manual publish, use the original release files
+        if: github.event_name == 'workflow_dispatch'
+        env:
+          TAG: ${{ steps.source.outputs.tag }}
+          GH_TOKEN: ${{ github.token }}
+        run: gh release download "$TAG" -D dist -p '*.whl' -p '*.tar.gz' -p SHA256SUMS
+      - name: Compare every file with the reviewed checksums
+        env:
+          TAG: ${{ steps.source.outputs.tag }}
+        run: |
+          cd dist
+          cmp "../releases/$TAG/SHA256SUMS" SHA256SUMS
+          sha256sum *.whl *.tar.gz | diff - SHA256SUMS
+          rm SHA256SUMS
+          python3 ../tests/distributions.py . "${TAG#v}"
+      - uses: actions/upload-artifact@v6
+        with:
+          name: publishable-${{ github.run_attempt }}
+          path: dist/
+          if-no-files-found: error
+
+  release:
+    if: github.event_name == 'push'
+    needs: verify
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v7
+        with:
+          name: ${{ needs.verify.outputs.bundle }}
+          path: dist
+      - name: Create the release with exactly the tested files
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ needs.verify.outputs.tag }}
+        run: |
+          cd dist
+          sha256sum *.whl *.tar.gz > SHA256SUMS
+          if gh release view "$TAG" -R "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            gh release download "$TAG" -R "$GITHUB_REPOSITORY" -D ../previous -p '*.whl' -p '*.tar.gz'
+            (cd ../previous && sha256sum *.whl *.tar.gz) | diff - SHA256SUMS
+          else
+            gh release create "$TAG" -R "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" \
+              --title "Trackpy-RS $TAG" \
+              --notes "Rust particle linking for Python. Install a wheel with python -m pip install PATH_TO_WHEEL or see https://yonidavidson.github.io/trackpy-rs/#start for the quickstart. Includes five CPython wheels, a source distribution and SHA-256 checksums." \
+              *.whl *.tar.gz SHA256SUMS
+          fi
+  publish:
+    needs: [verify, release]
+    if: >-
+      !cancelled() && needs.verify.result == 'success' &&
+      (needs.release.result == 'success' || github.event_name == 'workflow_dispatch')
+    runs-on: ubuntu-latest
+    environment: pypi
+    permissions:
+      id-token: write
+    steps:
+      - uses: actions/download-artifact@v7
+        with:
+          name: ${{ needs.verify.outputs.bundle }}
+          path: dist
+      - uses: pypa/gh-action-pypi-publish@release/v1
+
+  check-pypi:
+    needs: [verify, publish]
+    if: "!cancelled() && needs.publish.result == 'success'"
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check installation from the index
+        env:
+          TAG: ${{ needs.verify.outputs.tag }}
+        run: |
+          python3 -m venv "$RUNNER_TEMP/check"
+          py="$RUNNER_TEMP/check/bin/python"
+          for attempt in {1..8}; do
+            "$py" -m pip install --only-binary=:all: --index-url https://pypi.org/simple "trackpy-rs==${TAG#v}" && break
+            sleep 8
+          done
+          "$py" -c 'import trackpy_rs as tp; print(tp.__version__)'
+
+  check-downloads:
+    needs: [verify, release]
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - name: Install from the public wheel page and test outside the checkout
+        env:
+          TAG: ${{ needs.verify.outputs.tag }}
+        run: |
+          page=https://yonidavidson.github.io/trackpy-rs/wheels/
+          python -m venv "$RUNNER_TEMP/public"
+          py="$RUNNER_TEMP/public/bin/python"
+          "$py" -m pip install numpy pandas
+          for attempt in {1..24}; do
+            if curl -fsSL --max-time 10 "$page?build=$GITHUB_SHA-$attempt" -o /tmp/index.html &&
+               cmp -s docs/wheels/index.html /tmp/index.html; then
+              break
+            fi
+            sleep 5
+          done
+          cmp docs/wheels/index.html /tmp/index.html
+          "$py" -m pip install --no-index --only-binary=:all: --find-links "$page" "trackpy-rs==${TAG#v}"
+          "$py" -m pip check
+          "$py" -I tests/installed.py
+          "$py" -I -m unittest discover -s tests -v
