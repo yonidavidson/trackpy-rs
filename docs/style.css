@@ -200,3 +200,46 @@ footer{padding:34px 0 42px;border:0}
   #trace i{width:9px;height:9px}
   .scope-note{font-size:9px}
 }
+
+.studies{display:grid;grid-template-columns:repeat(3,1fr);gap:5%;margin:48px 0}
+.studies article{display:flex;flex-direction:column}
+.studies svg{display:block;width:100%;max-width:320px;margin-bottom:34px}
+.studies h3,.context h3{font-size:clamp(23px,2vw,30px);line-height:1.18}
+.studies h3{margin:12px 0 16px}
+.studies p{font-size:16px;margin-bottom:22px}
+.studies a,.context a,#start .lead a{color:var(--lilac)}
+.studies a{margin-top:auto;font-size:15px}
+.context{border-top:1px solid var(--line);padding-top:36px;display:grid;grid-template-columns:1fr 2fr;gap:4%}
+.measurement{display:grid;grid-template-columns:1.6fr 1fr;align-items:center;gap:7%;margin:46px 0}
+.distribution{border:1px solid #353049;border-radius:18px;padding:22px 26px;background:radial-gradient(ellipse at 40% 90%,#1d1835,#0e0c19)}
+.distribution .line{font-size:15px;gap:6px;flex-wrap:wrap;color:var(--muted)}
+.distribution svg{display:block;width:100%;margin:14px 0 4px;overflow:visible}
+.distribution text{font:18px Code,monospace;fill:var(--muted)}
+.distribution .five,.reading b,.measurement+p strong{fill:var(--gold);color:var(--gold)}
+.distribution p{text-align:center;font-size:14px}
+.reading strong{display:block;font-size:clamp(42px,5.3vw,78px);color:var(--lilac);letter-spacing:-.055em;margin-bottom:12px}
+.reading b{font:16px Code,monospace}
+.reading .line{padding:12px 0;border-top:1px solid var(--line)}
+.reading p{margin-top:15px;font-size:16px;min-height:4.65em}
+@media(max-width:940px){
+  .studies{gap:3%}
+  .measurement{gap:4%}
+  .distribution{padding:17px}
+  .distribution .switch button{padding:6px 11px}
+}
+@media(max-width:760px){
+  .studies,.context,.measurement{grid-template-columns:1fr;gap:36px;margin:30px 0}
+  .studies svg{max-width:255px;margin-bottom:18px}
+  .studies p{margin-bottom:12px}
+  .context{gap:12px;margin-bottom:0}
+  .reading p{min-height:0}
+  .distribution text{font-size:22px}
+  .distribution .line{font-size:13px}
+}
+.displacement{border-top:1px solid var(--line);padding-top:24px;display:flex;align-items:baseline;gap:12px 24px;flex-wrap:wrap;color:var(--muted);font-size:16px}
+#interval{font:14px Code,monospace}
+#step{font-size:22px;color:var(--gold)}
+
+#chapter{font-size:14px;width:auto;max-width:100%;margin:0;padding:8px}
+.film-tools{width:min(96vw,740px);justify-content:center;flex-wrap:wrap;gap:8px 20px}
+@media(max-width:520px){#chapter{flex-basis:86%}.film-tools{gap:12px}}

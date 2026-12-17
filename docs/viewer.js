@@ -110,6 +110,11 @@ function startLab(){
     el("trace").parentElement.classList.toggle("split",a!==b);
     el("total").textContent=total.toLocaleString("en-US");
     el("change").textContent=a+" → "+b;
+    el("interval").textContent="Frames "+gap.left+" to "+gap.right;
+    el("step").textContent=a===b?(distance*100).toFixed(2)+"% of field width":"No shared ID";
+    el("meaning").textContent=a===b?
+      "Net displacement over "+(n+1)+" frame intervals. The route in between is unknown.":
+      "This pair is missing from the displacement calculation.";
     el("message").textContent=a===b?
       "Same ID. The bead moved "+distance.toFixed(4)+" units across "+n+" missing frames.":
       +el("memory").value<n?"New ID. The gap lasts "+n+" frames, longer than the track stays open.":

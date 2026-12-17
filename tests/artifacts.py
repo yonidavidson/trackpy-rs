@@ -7,6 +7,7 @@ import sys
 sys.path[:0]=['examples', 'validation']
 from flow import generate
 import water
+import steps
 from compare import trial
 
 class Check(HTMLParser):
@@ -52,6 +53,14 @@ for radius,expected in zip((2,4,8),[(442,.487),(447,.491),(447,.491)]):
     assert (n,round(step,3))==expected
     trial(frames,float(radius),0,'lsa',0)
     print(radius,n,step)
+runs = steps.compare()
+assert json.loads(steps.DEST.read_text().strip().split("=",1)[1].rstrip(";")) == runs
+assert round(100*(runs[1]["msd"]/runs[0]["msd"]-1)) == 25
+assert all(sum(run["bins"]) == run["count"] for run in runs)
+transcript = Path("tools/film/narration.txt").read_text().strip().split("\n\n")
+speech = Path("docs/narration.js").read_text().split("const sentences=",1)[1].split("];",1)[0]
+assert json.loads(speech + "]") == transcript
+assert all("<p>" + line.replace("Track pie", "Trackpy") + "</p>" in home for line in transcript)
 scope={}
 for cell in json.loads(Path('examples/first-tracks.ipynb').read_text())['cells']:
     if cell['cell_type']=='code':exec(''.join(cell['source']),scope)

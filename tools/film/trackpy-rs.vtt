@@ -1,83 +1,137 @@
 WEBVTT
 
-00:00:00.320 --> 00:00:02.078
-If a particle vanishes for a moment,
+00:00:00.320 --> 00:00:02.857
+How freely can a particle move inside a gel?
 
-00:00:02.078 --> 00:00:04.715
-how do you know it's the same one when it comes back?
+00:00:03.047 --> 00:00:05.778
+One way to find out is to watch a tiny bead.
 
-00:00:08.320 --> 00:00:11.712
-Imagine a microscope recording these sixty moving beads.
+00:00:08.320 --> 00:00:11.648
+Researchers used Trackpy to follow beads through a gel.
 
-00:00:11.902 --> 00:00:15.187
-Each frame gives us positions, in no particular order.
+00:00:11.838 --> 00:00:14.867
+They compared how far each bead moved over equal intervals.
 
-00:00:16.320 --> 00:00:18.213
-To measure how far a bead travels,
+00:00:16.320 --> 00:00:18.688
+Another team tracked proteins on a membrane.
 
-00:00:18.213 --> 00:00:20.608
-we need to connect those dots across time.
+00:00:18.878 --> 00:00:20.697
+They found that mobility depended on
 
-00:00:20.798 --> 00:00:22.096
-That's particle linking.
+00:00:20.697 --> 00:00:22.718
+how many molecules had joined together.
 
-00:00:24.320 --> 00:00:25.640
-Watch number forty-eight.
+00:00:24.320 --> 00:00:26.752
+Engineers tracked tiny magnetic robots.
 
-00:00:25.830 --> 00:00:27.797
+00:00:26.942 --> 00:00:28.890
+The slope of position against time
+
+00:00:28.890 --> 00:00:30.953
+told them how fast the robots swam.
+
+00:00:32.320 --> 00:00:35.072
+All three studies used the original Trackpy.
+
+00:00:35.262 --> 00:00:37.054
+Our Rust port handles one step.
+
+00:00:37.244 --> 00:00:39.226
+Watch these sixty simulated beads.
+
+00:00:40.320 --> 00:00:42.943
+A detector gives us positions in each frame.
+
+00:00:43.133 --> 00:00:46.845
+Linking gives each bead an identity we can follow through time.
+
+00:00:48.320 --> 00:00:49.643
+Watch bead forty-eight.
+
+00:00:49.833 --> 00:00:51.800
 We see it in frame seventy-six.
 
-00:00:27.987 --> 00:00:30.398
-Then, for three frames, there's no detection.
+00:00:51.990 --> 00:00:54.610
+For the next three frames, the detector misses it.
 
-00:00:32.320 --> 00:00:34.667
-At frame eighty, a dot appears nearby.
+00:00:56.320 --> 00:00:58.389
+At frame eighty, a dot returns.
 
-00:00:34.857 --> 00:00:37.374
-With no memory, the linker gives it a new number.
+00:00:58.579 --> 00:01:01.071
+With no memory, the linker starts a new track.
 
-00:00:37.564 --> 00:00:38.293
-Sixty.
+00:01:01.261 --> 00:01:02.451
+We lose a measurement.
 
-00:00:40.320 --> 00:00:43.008
-Now keep the last position for three missing frames.
+00:01:04.320 --> 00:01:07.119
+Keep the first track open for three missing frames,
 
-00:00:43.198 --> 00:00:46.014
-The dot is close enough, and forty-eight keeps its number.
+00:01:07.119 --> 00:01:09.973
+and the returning dot can keep its original number.
 
-00:00:48.320 --> 00:00:49.600
-Memory buys time.
+00:01:12.320 --> 00:01:15.904
+Now we can measure the displacement across four frame intervals.
 
-00:00:49.790 --> 00:00:51.815
-The search radius sets the distance.
+00:01:16.094 --> 00:01:18.099
+We still don't know the path in between.
 
-00:00:52.005 --> 00:00:55.030
-Make it too wide, and a different bead could take that number.
+00:01:20.320 --> 00:01:21.614
+Distance matters too.
 
-00:00:56.320 --> 00:00:58.347
-Python hands the positions to Rust.
+00:01:21.804 --> 00:01:23.072
+Widen the search too far,
 
-00:00:58.537 --> 00:01:00.276
-Rust finds nearby candidates,
+00:01:23.072 --> 00:01:25.708
+and a different bead can look like the right match.
 
-00:01:00.276 --> 00:01:02.675
-then solves competing matches together.
+00:01:28.320 --> 00:01:30.496
+Python passes the positions to Rust.
 
-00:01:04.320 --> 00:01:06.709
-On ninety thousand simulated detections,
+00:01:30.686 --> 00:01:32.675
+When two tracks compete for one dot,
 
-00:01:06.709 --> 00:01:08.501
-Trackpy took almost a second.
+00:01:32.675 --> 00:01:35.273
+Rust weighs the possible assignments together.
 
-00:01:08.691 --> 00:01:11.017
-Our Rust port took thirty-six milliseconds.
+00:01:36.320 --> 00:01:38.456
+Here are detections from two microscope
 
-00:01:12.320 --> 00:01:13.810
-Both found the same paths.
+00:01:38.456 --> 00:01:40.098
+images of particles in water.
 
-00:01:14.000 --> 00:01:15.792
-Now try the three gaps yourself.
+00:01:40.288 --> 00:01:43.620
+A two-pixel radius gives us four hundred forty-two pairs.
 
-00:01:15.982 --> 00:01:18.777
-How much memory keeps all sixty tracks together?
+00:01:44.320 --> 00:01:45.462
+Double the radius.
+
+00:01:45.652 --> 00:01:48.329
+Just five extra pairs raise the mean squared
+
+00:01:48.329 --> 00:01:50.580
+displacement by twenty-five percent.
+
+00:01:52.320 --> 00:01:53.436
+Why such a jump?
+
+00:01:53.626 --> 00:01:55.831
+Squaring gives long steps extra weight.
+
+00:01:56.021 --> 00:01:59.178
+Check those five matches against the original images.
+
+00:02:00.320 --> 00:02:03.605
+Checking settings means linking the same movie repeatedly.
+
+00:02:03.795 --> 00:02:07.465
+Here, Rust found the same paths about twenty-seven times faster.
+
+00:02:08.320 --> 00:02:09.339
+Try it yourself.
+
+00:02:09.529 --> 00:02:11.876
+Change the memory, then the search radius.
+
+00:02:12.066 --> 00:02:15.202
+Can you recover the missing measurement without switching beads?
 

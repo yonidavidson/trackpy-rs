@@ -13,9 +13,9 @@ root = Path(".film")
 k = Kokoro(str(root/"kokoro-v1.0.onnx"), str(root/"voices-v1.0.bin"))
 assert "af_heart" in k.get_voices()
 lines = [re.split(r"(?<=[.?]) ", scene) for scene in (src/"narration.txt").read_text().strip().split("\n\n")]
-assert len(lines) == 10
+assert len(lines) == 17
 rate = 24000
-track = np.zeros(80*rate)
+track = np.zeros(8*len(lines)*rate)
 cues = []
 for i, pair in enumerate(lines):
     samples = []
@@ -26,6 +26,7 @@ for i, pair in enumerate(lines):
         y = y[max(0, ix[0]-1200):ix[-1]+2400]
         samples.append(y)
     speed = max(1, sum(map(len, samples))/rate/(7.3-.19*(len(pair)-1)))
+    print(i, round(speed, 3), flush=True)
     t = 8*i+.32
     for text, y in zip(pair, samples):
         z = np.interp(np.arange(0, len(y), speed), np.arange(len(y)), y)

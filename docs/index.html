@@ -4,10 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Trackpy-RS | Particle tracking in Rust and Python</title>
-<meta name="description" content="Link 2D and 3D detections into trajectories. Watch one particle disappear, then run the Rust linker in your browser to see what brings it back.">
+<meta name="description" content="Trackpy-RS links 2D and 3D particle detections in Python. Compare measurements from microscope data and try linking a simulated movie.">
 <meta name="theme-color" content="#06060e">
-<meta property="og:title" content="Trackpy-RS | The missing particle">
-<meta property="og:description" content="One bead vanishes for three frames. Does it come back with the same ID?">
+<meta property="og:title" content="Trackpy-RS | What can a bead tell us?">
+<meta property="og:description" content="From motion in gels to microrobot speed, see how tracking choices change a measurement.">
 <meta property="og:image" content="https://yonidavidson.github.io/trackpy-rs/poster.jpg">
 <link rel="icon" href="./mark.svg">
 <link rel="preload" href="./fonts/fraunces-400-italic.woff" as="font" type="font/woff" crossorigin>
@@ -17,7 +17,7 @@
 <a class="skip" href="#explore">Skip to experiment</a>
 <header class="wrap">
   <a class="brand" href="#top"><img width="37" height="37" alt="" src="./mark.svg">trackpy-rs</a>
-  <nav aria-label="Main"><a class="wide" href="#explore">Experiment</a><a class="wide" href="#results">Benchmarks</a><a href="./guide.html">Guide</a><a class="git" href="https://github.com/yonidavidson/trackpy-rs">GitHub ↗</a></nav>
+  <nav aria-label="Main"><a class="wide" href="#research">Research</a><a class="wide" href="#explore">Experiment</a><a class="wide" href="#results">Benchmarks</a><a href="./guide.html">Guide</a><a class="git" href="https://github.com/yonidavidson/trackpy-rs">GitHub ↗</a></nav>
 </header>
 <main>
   <section id="film" class="hero wrap">
@@ -28,23 +28,102 @@
     <div class="intro">
       <p class="eyebrow">Particle tracking &nbsp; / &nbsp; Rust + Python</p>
       <h1>From dots<br><em>to paths.</em></h1>
-      <p class="lede">Trackpy-RS links 2D and 3D detections in Python. Follow one particle through a crowd, even when it slips out of view.</p>
-      <div class="actions"><a id="watch" href="./trackpy-rs.mp4" aria-haspopup="dialog"><span class="play"></span>Watch film <time datetime="PT80S">1:20</time></a>
+      <p class="lede">How freely can a bead move through a gel? Trackpy-RS links particle positions across microscope frames so you can measure motion in Python.</p>
+      <div class="actions"><a id="watch" href="./trackpy-rs.mp4" aria-haspopup="dialog"><span class="play"></span>Watch film <time datetime="PT136S">2:16</time></a>
       <a href="#explore">Try the demo <span aria-hidden="true">↓</span></a></div>
     </div>
     <button type="button" class="motion" id="motion" aria-label="Pause particle animation" hidden><span></span></button>
   </section>
-  <dialog id="cinema" aria-label="The missing particle">
+  <dialog id="cinema" aria-label="What can a bead tell us?">
     <button type="button" id="close" aria-label="Close film" autofocus>×</button>
-    <video controls playsinline preload="none" poster="./poster.jpg" src="./trackpy-rs.mp4" aria-label="The missing particle, narrated in English">
+    <video controls playsinline preload="none" poster="./poster.jpg" src="./trackpy-rs.mp4" aria-label="What can a bead tell us?, narrated in English">
       <track kind="captions" label="English" srclang="en" src="./trackpy-rs.vtt">
     </video>
-    <div class="film-tools"><button type="button" id="narrate" hidden>Use device voice</button><a href="./trackpy-rs.mp4" download>Download MP4 ↓</a></div>
+    <div class="film-tools"><select id="chapter" aria-label="Jump to a film chapter">
+      <option value="0">0:00   Research questions</option>
+      <option value="32">0:32   Linking detections</option>
+      <option value="48">0:48   The missing bead</option>
+      <option value="80">1:20   Search radius</option>
+      <option value="96">1:36   The water sample</option>
+      <option value="120">2:00   Why Rust?</option>
+    </select><button type="button" id="narrate" hidden>Use device voice</button><a href="./trackpy-rs.mp4" download>Download MP4 ↓</a></div>
   </dialog>
+  <section id="research" class="wrap section">
+    <p class="eyebrow">01 &nbsp; / &nbsp; Published research</p>
+    <h2>What can a track <em>tell us?</em></h2>
+    <p class="lead">A single image tells you where a particle is. Follow the same particle over time and you can measure how freely it moves, how fast it travels or how its surroundings slow it down.</p>
+    <div class="studies">
+      <article>
+        <svg viewBox="0 0 320 135" aria-hidden="true">
+          <g fill="none" stroke="#554a78"><circle cx="62" cy="69" r="36"/><circle cx="62" cy="69" r="41"/><circle cx="219" cy="67" r="56"/><circle cx="219" cy="67" r="61"/></g>
+          <g fill="none" stroke-width="2" stroke-linejoin="round">
+            <path stroke="var(--lilac)" d="M59 61l-12 5 14 9 -6 14 11 -6 8 4 -7 -17 10 -10 -14 5 -12 -17 8 9 10 -6 6 5 -5 15 -14 -2 -6 10"/>
+            <path stroke="var(--gold)" d="M198 48l-16 -10 -5 15 20 3 -9 6 3 15 -8 7 18 5 8 -9 16 20 19 -1 -13 -7 4 -17 -16 9 -8 -16 9 -10 7 5 11 -3 -8 -22 21 8 5 -11"/>
+          </g>
+          <circle cx="50" cy="79" r="4.5" fill="var(--lilac)"/><circle cx="256" cy="35" r="4.5" fill="var(--gold)"/>
+        </svg>
+        <div class="eyebrow">Materials science</div>
+        <h3>How freely can a bead move through a gel?</h3>
+        <p>Rodell and colleagues found that some beads stayed trapped in the gel while others wandered through its pores. To compare them, they measured how far each bead moved over a fixed time, squared those distances and averaged them.</p>
+        <a href="https://doi.org/10.1039/C6SM01395C">Rodell et al. · Soft Matter, 2016 ↗</a>
+      </article>
+      <article>
+        <svg viewBox="0 0 320 135" aria-hidden="true">
+          <defs><pattern id="lipids" width="16" height="44" patternUnits="userSpaceOnUse" y="79"><path stroke="#665b90" stroke-width="2" d="M6 8v12m4 4v12M6 24v12M10 8v12"/><g fill="#8e80c2"><circle cx="8" cy="6" r="5"/><circle cx="8" cy="38" r="5"/></g></pattern></defs>
+          <rect x="4" y="79" width="288" height="44" fill="url(#lipids)"/>
+          <g fill="var(--lilac)"><circle cx="54" cy="64" r="10"/><circle cx="76" cy="64" r="10"/></g>
+          <g fill="var(--gold)"><circle cx="211" cy="64" r="10"/><circle cx="233" cy="64" r="10"/><circle cx="211" cy="42" r="10"/><circle cx="233" cy="42" r="10"/><circle cx="211" cy="20" r="10"/><circle cx="233" cy="20" r="10"/></g>
+          <path d="M18 38h94m-6 -5 6 5 -6 5m-82 -10 -6 5 6 5M252 42h32m-6 -5 6 5 -6 5m-20 -10 -6 5 6 5" stroke="#c4bdd7" stroke-width="1.5" fill="none"/>
+        </svg>
+        <div class="eyebrow">Biophysics</div>
+        <h3>Does a protein’s mobility change when it joins a group?</h3>
+        <p>Foley and colleagues tracked a protein called dynamin on a model membrane. They found that mobility varied with the number of molecules in a complex. Their linker could bridge three missed frames, the same gap you can try below.</p>
+        <a href="https://doi.org/10.1038/s41592-021-01261-w">Foley et al. · Nature Methods, 2021 ↗</a>
+      </article>
+      <article>
+        <svg viewBox="0 0 320 135" aria-hidden="true">
+          <defs><linearGradient id="coil" x2="0" y2="1"><stop stop-color="#ffdeab"/><stop offset=".5" stop-color="#d88f5b"/><stop offset="1" stop-color="#705272"/></linearGradient></defs>
+          <path d="M10 114H295M10 114V12" stroke="#554a78" fill="none"/>
+          <path d="M26 103L276 25" stroke="var(--lilac)" stroke-dasharray="4 4" fill="none" stroke-width="2"/>
+          <g fill="var(--lilac)"><circle cx="26" cy="103" r="4"/><circle cx="62" cy="89" r="4"/><circle cx="98" cy="84" r="4"/><circle cx="134" cy="66" r="4"/><circle cx="170" cy="57" r="4"/></g>
+          <path d="M190 48q11 -41 22 0t22 0 22 0 22 0" transform="rotate(-17 190 48)" stroke="url(#coil)" stroke-width="9" stroke-linecap="round" fill="none"/>
+        </svg>
+        <div class="eyebrow">Microrobotics</div>
+        <h3>How fast does a magnetic microrobot swim?</h3>
+        <p>Raj and colleagues studied how tiny spinning helices travel through fluids, including artificial mucus. They fitted lines to each robot’s horizontal and vertical positions over time. With the camera frame rate and microscope scale, they could report speed in micrometres per second.</p>
+        <a href="https://doi.org/10.1002/smll.202505946">Raj et al. · Small, 2025 ↗</a>
+      </article>
+    </div>
+    <div class="context">
+      <h3>Where does Rust fit?</h3>
+      <p>These teams used <a href="https://github.com/soft-matter/trackpy">the original Trackpy</a>. Trackpy-RS is an independent port of its linking step. Keep your detector and your analysis in Python. Rust connects the positions in between, so you can rerun a movie with different settings and see whether your conclusion holds.</p>
+    </div>
+  </section>
+  <section id="measurement" class="wrap section">
+    <p class="eyebrow">02 &nbsp; / &nbsp; Inside a measurement</p>
+    <h2>Five extra pairs. <em>What changes?</em></h2>
+    <p class="lead">We ran Trackpy-RS on 925 positions from two microscope images of particles in water. How much did the particles move between frames? Change the search radius to see which steps enter the average.</p>
+    <div class="measurement">
+      <div class="distribution">
+        <div class="line"><span>Pairs per 0.1 pixel bin</span><span class="switch" role="group" aria-label="Search radius in pixels"><button type="button" data-pixels="2" aria-pressed="true">2 px</button><button type="button" data-pixels="4" aria-pressed="false">4 px</button></span></div>
+        <svg id="histogram" viewBox="0 0 600 282" role="img" aria-label="Number of pairs by displacement in pixels"></svg>
+        <p>Displacement in pixels</p>
+      </div>
+      <div class="reading" aria-live="polite" aria-atomic="true">
+        <div class="eyebrow">Mean squared displacement</div>
+        <strong id="msd">0.393 px²</strong>
+        <div class="line"><span>Linked pairs</span><b id="pairs">442</b></div>
+        <div class="line"><span>Median step</span><b id="median">0.487 px</b></div>
+        <p id="interpret">At 2 pixels the linker excludes longer steps. Try 4 pixels to include five more pairs.</p>
+      </div>
+    </div>
+    <p>With a wider search the median barely moves, but the mean squared displacement rises <strong>25%</strong>. A 3-pixel step contributes nine times as much as a 1-pixel step. The longer matches deserve a closer look. These two frames alone can’t tell us which matches are right.</p>
+    <div class="links"><a href="./guide.html#water">Reproduce the calculation ↗</a><a href="#explore">Test with known identities ↓</a></div>
+  </section>
   <section id="explore" class="wrap section">
-    <div class="section-line"><p class="eyebrow">01 &nbsp; / &nbsp; Interactive experiment</p><span class="engine" id="engine">Loading Rust…</span></div>
+    <div class="section-line"><p class="eyebrow">03 &nbsp; / &nbsp; Interactive experiment</p><span class="engine" id="engine">Loading Rust…</span></div>
     <h2>Is it the <em>same particle?</em></h2>
-    <p class="lead">A bead disappears after frame 76. A dot returns at frame 80. Give the linker three frames of memory and watch what happens to the gold track.</p>
+    <p class="lead">A bead disappears after frame 76. A dot returns at frame 80. With two IDs you lose the displacement between those frames. Give the linker three frames of memory to recover it.</p>
     <noscript>Enable JavaScript to run the experiment. The film and <a href="./guide.html">guide</a> also explain the three gaps.</noscript>
     <div class="lab">
       <div class="scope">
@@ -82,6 +161,7 @@
         <div class="line buttons"><button class="link" type="button" id="reset">Reset</button><button class="link" type="button" id="save">Export CSV ↓</button></div>
       </div>
     </div>
+    <div class="displacement" aria-live="polite"><span id="interval">Frames 76 to 80</span><strong id="step">No shared ID</strong><span id="meaning">This pair is missing from the displacement calculation.</span></div>
     <details><summary>How to read this experiment</summary>
       <p>The simulation starts with 60 beads. We shuffle each frame and hide one bead at a time for three, two and five frames. Only coordinates reach the linker. We use the known identities to keep the highlight on the same bead and check its assigned ID before and after a gap.</p>
       <p>The ring stays at the last observed position during a gap. The strip below the plot magnifies the selected interval. Hollow circles are missing frames. Dashes show an inferred link across missing frames. No intermediate positions are measured or added. The total counts every distinct ID over all 180 frames, including tracks that end early.</p>
@@ -90,9 +170,9 @@
     </details>
   </section>
   <section class="wrap section" id="method">
-    <p class="eyebrow">02 &nbsp; / &nbsp; How it works</p>
-    <h2>Why does one ID <em>matter?</em></h2>
-    <p class="lead">To measure how far a bead moved, you need to know which positions belong together. A broken track can hide a long journey. A wrong match can invent one.</p>
+    <p class="eyebrow">04 &nbsp; / &nbsp; How it works</p>
+    <h2>How do dots <em>become tracks?</em></h2>
+    <p class="lead">Start with 2D or 3D detections from your own images. Trackpy-RS assigns a particle ID to each row. Group by that ID in Python to compute a displacement or fit a velocity.</p>
     <div class="steps">
       <div><svg viewBox="0 0 300 104" aria-hidden="true"><path d="M22 78H275M22 44H275M22 10H275"/><g><circle cx="42" cy="64" r="6"/><circle cx="144" cy="26" r="6"/><circle cx="241" cy="52" r="6"/></g><g class="gold"><circle cx="80" cy="33" r="6"/><circle cx="181" cy="65" r="6"/></g></svg>
       <h3>Start with positions</h3><p>Give Python a table or a stream of coordinates. Use your own detector or Trackpy’s <code>locate</code> to find those points in images first.</p></div>
@@ -104,8 +184,9 @@
     <a class="link" href="./guide.html#water">See what happens on microscope images ↗</a>
   </section>
   <section id="results" class="wrap section">
-    <div class="section-line"><p class="eyebrow">03 &nbsp; / &nbsp; Benchmarks</p><div class="switch" role="group" aria-label="Benchmark dimension"><button type="button" data-dim="2" aria-pressed="true">2D</button><button type="button" data-dim="3" aria-pressed="false">3D</button></div></div>
+    <div class="section-line"><p class="eyebrow">05 &nbsp; / &nbsp; Benchmarks</p><div class="switch" role="group" aria-label="Benchmark dimension"><button type="button" data-dim="2" aria-pressed="true">2D</button><button type="button" data-dim="3" aria-pressed="false">3D</button></div></div>
     <h2>Same paths. <em>Less time.</em></h2>
+    <p class="lead">Is the result sensitive to the radius? What about memory? Each combination means another pass through the same movie. We timed that part of the workflow.</p>
     <div class="chart" aria-live="polite">
       <div><strong id="speed">26.9×</strong><p id="sample">faster on 90,007 detections</p></div>
       <div class="bars">
@@ -123,7 +204,7 @@
     </details>
   </section>
   <section id="start" class="wrap section">
-    <p class="eyebrow">04 &nbsp; / &nbsp; Quickstart</p>
+    <p class="eyebrow">06 &nbsp; / &nbsp; Quickstart</p>
     <h2>Link your <em>first track.</em></h2>
     <p class="lead">Install from <a href="https://pypi.org/project/trackpy-rs/">PyPI</a> with standard CPython 3.10 or later. Wheels are available for Linux, macOS and Windows.</p>
     <div class="snippet"><button type="button" class="copy">Copy</button><pre><code>python -m pip install trackpy-rs
@@ -146,21 +227,29 @@ for m in (0, 1):
     <div class="links"><a href="./guide.html">User guide ↗</a><a href="./wheels/index.html">Downloads ↗</a><a href="https://github.com/yonidavidson/trackpy-rs/blob/main/examples/first-tracks.ipynb">Notebook ↗</a><a href="https://github.com/yonidavidson/trackpy-rs">Source ↗</a></div>
   </section>
   <details class="wrap transcript"><summary>Film transcript and credits</summary>
-    <p>If a particle vanishes for a moment, how do you know it's the same one when it comes back?</p>
-    <p>Imagine a microscope recording these sixty moving beads. Each frame gives us positions, in no particular order.</p>
-    <p>To measure how far a bead travels, we need to connect those dots across time. That's particle linking.</p>
-    <p>Watch number forty-eight. We see it in frame seventy-six. Then, for three frames, there's no detection.</p>
-    <p>At frame eighty, a dot appears nearby. With no memory, the linker gives it a new number. Sixty.</p>
-    <p>Now keep the last position for three missing frames. The dot is close enough, and forty-eight keeps its number.</p>
-    <p>Memory buys time. The search radius sets the distance. Make it too wide, and a different bead could take that number.</p>
-    <p>Python hands the positions to Rust. Rust finds nearby candidates, then solves competing matches together.</p>
-    <p>On ninety thousand simulated detections, Trackpy took almost a second. Our Rust port took thirty-six milliseconds.</p>
-    <p>Both found the same paths. Now try the three gaps yourself. How much memory keeps all sixty tracks together?</p>
-    <p>The opening and closing streams are illustrations. The simulation uses the 60-bead example above. The timing uses the 2D benchmark. Narration uses Kokoro’s af_heart voice. <a href="https://github.com/yonidavidson/trackpy-rs/tree/main/tools/film">Film sources ↗</a></p>
+    <p>How freely can a particle move inside a gel? One way to find out is to watch a tiny bead.</p>
+    <p>Researchers used Trackpy to follow beads through a gel. They compared how far each bead moved over equal intervals.</p>
+    <p>Another team tracked proteins on a membrane. They found that mobility depended on how many molecules had joined together.</p>
+    <p>Engineers tracked tiny magnetic robots. The slope of position against time told them how fast the robots swam.</p>
+    <p>All three studies used the original Trackpy. Our Rust port handles one step. Watch these sixty simulated beads.</p>
+    <p>A detector gives us positions in each frame. Linking gives each bead an identity we can follow through time.</p>
+    <p>Watch bead forty-eight. We see it in frame seventy-six. For the next three frames, the detector misses it.</p>
+    <p>At frame eighty, a dot returns. With no memory, the linker starts a new track. We lose a measurement.</p>
+    <p>Keep the first track open for three missing frames, and the returning dot can keep its original number.</p>
+    <p>Now we can measure the displacement across four frame intervals. We still don't know the path in between.</p>
+    <p>Distance matters too. Widen the search too far, and a different bead can look like the right match.</p>
+    <p>Python passes the positions to Rust. When two tracks compete for one dot, Rust weighs the possible assignments together.</p>
+    <p>Here are detections from two microscope images of particles in water. A two-pixel radius gives us four hundred forty-two pairs.</p>
+    <p>Double the radius. Just five extra pairs raise the mean squared displacement by twenty-five percent.</p>
+    <p>Why such a jump? Squaring gives long steps extra weight. Check those five matches against the original images.</p>
+    <p>Checking settings means linking the same movie repeatedly. Here, Rust found the same paths about twenty-seven times faster.</p>
+    <p>Try it yourself. Change the memory, then the search radius. Can you recover the missing measurement without switching beads?</p>
+    <p>The research illustrations refer to the three <a href="#research">Trackpy studies above</a>. The gap is simulated. The histogram uses <a href="./guide.html#water">two bulk-water frames</a>. Timing uses the 2D benchmark. The opening and closing streams are illustrations. Narration uses Kokoro’s af_heart voice. <a href="https://github.com/yonidavidson/trackpy-rs/tree/main/tools/film">Film sources ↗</a></p>
   </details>
 </main>
 <footer class="wrap"><a href="#top">trackpy-rs ↑</a><span>Independent port of Trackpy’s linking stage</span><a href="./trackpy-rs.mp4" download>Download film ↓</a></footer>
 <script src="./paths.js"></script>
+<script src="./steps.js"></script>
 <script src="./site.js"></script>
 <script src="./narration.js"></script>
 <script src="./flow.js"></script>

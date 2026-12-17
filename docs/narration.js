@@ -5,16 +5,23 @@
   if(!speech || !window.SpeechSynthesisUtterance)return;
   const button=document.getElementById("narrate");
   const sentences=[
-  "If a particle vanishes for a moment, how do you know it's the same one when it comes back?",
-  "Imagine a microscope recording these sixty moving beads. Each frame gives us positions, in no particular order.",
-  "To measure how far a bead travels, we need to connect those dots across time. That's particle linking.",
-  "Watch number forty-eight. We see it in frame seventy-six. Then, for three frames, there's no detection.",
-  "At frame eighty, a dot appears nearby. With no memory, the linker gives it a new number. Sixty.",
-  "Now keep the last position for three missing frames. The dot is close enough, and forty-eight keeps its number.",
-  "Memory buys time. The search radius sets the distance. Make it too wide, and a different bead could take that number.",
-  "Python hands the positions to Rust. Rust finds nearby candidates, then solves competing matches together.",
-  "On ninety thousand simulated detections, Track pie took almost a second. Our Rust port took thirty-six milliseconds.",
-  "Both found the same paths. Now try the three gaps yourself. How much memory keeps all sixty tracks together?"
+  "How freely can a particle move inside a gel? One way to find out is to watch a tiny bead.",
+  "Researchers used Track pie to follow beads through a gel. They compared how far each bead moved over equal intervals.",
+  "Another team tracked proteins on a membrane. They found that mobility depended on how many molecules had joined together.",
+  "Engineers tracked tiny magnetic robots. The slope of position against time told them how fast the robots swam.",
+  "All three studies used the original Track pie. Our Rust port handles one step. Watch these sixty simulated beads.",
+  "A detector gives us positions in each frame. Linking gives each bead an identity we can follow through time.",
+  "Watch bead forty-eight. We see it in frame seventy-six. For the next three frames, the detector misses it.",
+  "At frame eighty, a dot returns. With no memory, the linker starts a new track. We lose a measurement.",
+  "Keep the first track open for three missing frames, and the returning dot can keep its original number.",
+  "Now we can measure the displacement across four frame intervals. We still don't know the path in between.",
+  "Distance matters too. Widen the search too far, and a different bead can look like the right match.",
+  "Python passes the positions to Rust. When two tracks compete for one dot, Rust weighs the possible assignments together.",
+  "Here are detections from two microscope images of particles in water. A two-pixel radius gives us four hundred forty-two pairs.",
+  "Double the radius. Just five extra pairs raise the mean squared displacement by twenty-five percent.",
+  "Why such a jump? Squaring gives long steps extra weight. Check those five matches against the original images.",
+  "Checking settings means linking the same movie repeatedly. Here, Rust found the same paths about twenty-seven times faster.",
+  "Try it yourself. Change the memory, then the search radius. Can you recover the missing measurement without switching beads?"
 ];
   let voice, active, previousMute, enabled=false, last=-1;
   function refresh(){

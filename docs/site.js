@@ -70,9 +70,94 @@
     sync();
     video.play().catch(()=>{ /* The native controls remain available. */ });
   };
+  const chapter=byId("chapter");
+  const filmURL=video.src;
+  let localFilm;
+  chapter.onchange=async()=>{
+    const target=Number(chapter.value);
+    try{
+      // Simple preview servers may not support byte ranges. Only fetch a
+      // complete, seekable copy if a viewer requests an unavailable chapter.
+      if(target && (!video.seekable.length || video.seekable.end(0)<target)){
+        chapter.disabled=true;
+        if(!localFilm){
+          const response=await fetch(filmURL,{cache:"no-store"});
+          if(!response.ok)throw new Error("Film unavailable");
+          localFilm=URL.createObjectURL(await response.blob());
+        }
+        if(!cinema.open)return;
+        if(video.src!==localFilm){
+          await new Promise((resolve,reject)=>{
+            video.onloadedmetadata=resolve;
+            video.onerror=reject;
+            video.src=localFilm;
+          });
+        }
+      }
+      if(!cinema.open)return;
+      video.currentTime=target;
+      await video.play();
+    }catch{
+      // A browser may require playback to resume via the native controls.
+      if(video.error)video.src=filmURL;
+      chapter.value="0";
+    }finally{
+      video.onloadedmetadata=video.onerror=null;
+      chapter.disabled=false;
+    }
+  };
+  video.addEventListener("timeupdate",()=>{
+    if(chapter.disabled || document.activeElement===chapter)return;
+    let active="0";
+    for(const option of chapter.options){
+      if(Number(option.value)<=video.currentTime)active=option.value;
+    }
+    if(chapter.value!==active)chapter.value=active;
+  });
   byId("close").onclick=()=>cinema.close();
   cinema.onclick=e=>{if(e.target===cinema)cinema.close();};
   cinema.addEventListener("close",()=>{video.pause();sync();byId("watch").focus({preventScroll:true});});
+  const radii=document.querySelectorAll("[data-pixels]");
+  const histogram=byId("histogram");
+  function showSteps(run){
+    const wide=run.radius===4;
+    radii.forEach(b=>b.setAttribute("aria-pressed",String(Number(b.dataset.pixels)===run.radius)));
+    byId("msd").textContent=run.msd.toFixed(3)+" px²";
+    byId("median").textContent=run.median.toFixed(3)+" px";
+    byId("pairs").textContent=run.count;
+    byId("interpret").textContent=wide?
+      "Five longer steps appear in gold. They raise the average squared displacement by 25%.":
+      "At 2 pixels the linker excludes longer steps. Try 4 pixels to include five more pairs.";
+    histogram.setAttribute("aria-label",run.count+" linked pairs. Most move less than one pixel. "+
+      (wide?"Five move between two and four pixels.":"All move less than two pixels."));
+    histogram.replaceChildren();
+    function draw(tag,attrs,label){
+      const n=document.createElementNS("http://www.w3.org/2000/svg",tag);
+      for(const key in attrs)n.setAttribute(key,attrs[key]);
+      if(label!==undefined)n.textContent=label;
+      histogram.append(n);
+    }
+    for(const n of [0,20,40,60]){
+      const y=236-n*3.5;
+      draw("line",{x1:46,x2:574,y1:y,y2:y,stroke:"#343148"});
+      draw("text",{x:33,y:y+6,"text-anchor":"end"},n);
+    }
+    for(let k=0;k<=4;k++)draw("text",{x:46+k*132,y:270,"text-anchor":"middle"},k);
+    run.bins.forEach((n,i)=>{
+      if(!n)return;
+      const x=46+(i+.5)*13.2;
+      draw("rect",{x:x-4.9,y:236-n*3.5,width:9.8,height:n*3.5,fill:i>=20?"var(--gold)":"var(--lilac)"});
+      if(i>=20){
+        draw("line",{x1:x,x2:x,y1:223,y2:184,stroke:"var(--gold)"});
+        draw("circle",{cx:x,cy:182,r:4,fill:"var(--gold)"});
+      }
+    });
+    if(wide)draw("text",{x:442,y:143,"text-anchor":"middle",class:"five"},"5 longer steps");
+  }
+  if(typeof WATER!=="undefined"){
+    radii.forEach((b,i)=>b.onclick=()=>showSteps(WATER[i]));
+    showSteps(WATER[0]);
+  }
   const cases=[[2,90007,980.192503000012,36.49396600002319],[3,89940,1009.7094019999986,62.83726200001638]];
   const buttons=document.querySelectorAll("[data-dim]");
   buttons.forEach(b=>b.onclick=()=>{

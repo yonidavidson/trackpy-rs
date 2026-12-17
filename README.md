@@ -1,10 +1,10 @@
 # Trackpy-RS
 
-A bead disappears for three frames. When it comes back, is it still particle 48? Give the linker three frames of memory and it keeps its ID. Reduce the search radius to 0.020 and the same bead falls just out of reach.
+How freely can a bead move inside a gel? How fast can a microscopic robot swim? A microscope records a series of positions. Trackpy-RS links those positions across frames so you can measure motion in Python.
 
-[Run the experiment](https://yonidavidson.github.io/trackpy-rs/#explore) · [Watch the 80-second film](https://yonidavidson.github.io/trackpy-rs/trackpy-rs.mp4) · [User guide](https://yonidavidson.github.io/trackpy-rs/guide.html) · [Notebook](examples/first-tracks.ipynb) · [Validation](validation/REPORT.md)
+[Run the experiment](https://yonidavidson.github.io/trackpy-rs/#explore) · [Watch the 2:16 film](https://yonidavidson.github.io/trackpy-rs/trackpy-rs.mp4) · [User guide](https://yonidavidson.github.io/trackpy-rs/guide.html) · [Notebook](examples/first-tracks.ipynb) · [Validation](validation/REPORT.md)
 
-[![The missing particle, an 80-second film about following one bead through a gap](docs/poster.jpg)](https://yonidavidson.github.io/trackpy-rs/#film)
+[![What can a bead tell us? A narrated film about measuring motion](docs/poster.jpg)](https://yonidavidson.github.io/trackpy-rs/#film)
 
 Trackpy-RS is an independent Rust port of Trackpy’s particle linking stage. Start with detected positions in a Python table or a stream of frames. Rust assigns one ID per observation, so you can measure displacement or group detections into trajectories. Keep using your existing detector for image processing and feature refinement.
 
@@ -18,6 +18,18 @@ python -c "import trackpy_rs as tp; print(tp.__version__)"
 ```
 
 Install `trackpy-rs` with a hyphen and import `trackpy_rs` with an underscore. [GitHub releases](https://github.com/yonidavidson/trackpy-rs/releases) include the same files and their SHA-256 checksums. The sample data and notebook live in the [examples folder](examples/). [Wheel checks and release process](releases/README.md)
+
+## What researchers measure
+
+Three studies used the original [Trackpy](https://github.com/soft-matter/trackpy). This Rust port implements the step that connects positions into tracks.
+
+| Research question | What the tracks reveal |
+| --- | --- |
+| [How do beads move inside a gel?](https://doi.org/10.1039/C6SM01395C) | Rodell et al. compared bead motion in gel and in its pores using mean squared displacement. |
+| [Does protein mobility depend on cluster size?](https://doi.org/10.1038/s41592-021-01261-w) | Foley et al. tracked protein complexes on a membrane, allowing gaps of three frames. |
+| [How fast does a microrobot swim?](https://doi.org/10.1002/smll.202505946) | Raj et al. used the slopes of position over time to measure the velocity of spinning helices. |
+
+A different search radius can change a result. In the [two-frame water example](https://yonidavidson.github.io/trackpy-rs/#measurement), allowing five more pairs raises mean squared displacement by 25%. Fast linking makes it easier to repeat the analysis with several settings. Check the extra matches against the images before drawing conclusions.
 
 ## Try it from source
 

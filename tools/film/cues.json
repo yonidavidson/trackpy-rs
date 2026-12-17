@@ -1,137 +1,227 @@
 [
   [
     0.32,
-    2.078,
-    "If a particle vanishes for a moment,"
+    2.857,
+    "How freely can a particle move inside a gel?"
   ],
   [
-    2.078,
-    4.715,
-    "how do you know it's the same one when it comes back?"
+    3.047,
+    5.778,
+    "One way to find out is to watch a tiny bead."
   ],
   [
     8.32,
-    11.712,
-    "Imagine a microscope recording these sixty moving beads."
+    11.648,
+    "Researchers used Trackpy to follow beads through a gel."
   ],
   [
-    11.902,
-    15.187,
-    "Each frame gives us positions, in no particular order."
+    11.838,
+    14.867,
+    "They compared how far each bead moved over equal intervals."
   ],
   [
     16.32,
-    18.213,
-    "To measure how far a bead travels,"
+    18.688,
+    "Another team tracked proteins on a membrane."
   ],
   [
-    18.213,
-    20.608,
-    "we need to connect those dots across time."
+    18.878,
+    20.697,
+    "They found that mobility depended on"
   ],
   [
-    20.798,
-    22.096,
-    "That's particle linking."
+    20.697,
+    22.718,
+    "how many molecules had joined together."
   ],
   [
     24.32,
-    25.64,
-    "Watch number forty-eight."
+    26.752,
+    "Engineers tracked tiny magnetic robots."
   ],
   [
-    25.83,
-    27.797,
-    "We see it in frame seventy-six."
+    26.942,
+    28.89,
+    "The slope of position against time"
   ],
   [
-    27.987,
-    30.398,
-    "Then, for three frames, there's no detection."
+    28.89,
+    30.953,
+    "told them how fast the robots swam."
   ],
   [
     32.32,
-    34.667,
-    "At frame eighty, a dot appears nearby."
+    35.072,
+    "All three studies used the original Trackpy."
   ],
   [
-    34.857,
-    37.374,
-    "With no memory, the linker gives it a new number."
+    35.262,
+    37.054,
+    "Our Rust port handles one step."
   ],
   [
-    37.564,
-    38.293,
-    "Sixty."
+    37.244,
+    39.226,
+    "Watch these sixty simulated beads."
   ],
   [
     40.32,
-    43.008,
-    "Now keep the last position for three missing frames."
+    42.943,
+    "A detector gives us positions in each frame."
   ],
   [
-    43.198,
-    46.014,
-    "The dot is close enough, and forty-eight keeps its number."
+    43.133,
+    46.845,
+    "Linking gives each bead an identity we can follow through time."
   ],
   [
     48.32,
-    49.6,
-    "Memory buys time."
+    49.643,
+    "Watch bead forty-eight."
   ],
   [
-    49.79,
-    51.815,
-    "The search radius sets the distance."
+    49.833,
+    51.8,
+    "We see it in frame seventy-six."
   ],
   [
-    52.005,
-    55.03,
-    "Make it too wide, and a different bead could take that number."
+    51.99,
+    54.61,
+    "For the next three frames, the detector misses it."
   ],
   [
     56.32,
-    58.347,
-    "Python hands the positions to Rust."
+    58.389,
+    "At frame eighty, a dot returns."
   ],
   [
-    58.537,
-    60.276,
-    "Rust finds nearby candidates,"
+    58.579,
+    61.071,
+    "With no memory, the linker starts a new track."
   ],
   [
-    60.276,
-    62.675,
-    "then solves competing matches together."
+    61.261,
+    62.451,
+    "We lose a measurement."
   ],
   [
     64.32,
-    66.709,
-    "On ninety thousand simulated detections,"
+    67.119,
+    "Keep the first track open for three missing frames,"
   ],
   [
-    66.709,
-    68.501,
-    "Trackpy took almost a second."
-  ],
-  [
-    68.691,
-    71.017,
-    "Our Rust port took thirty-six milliseconds."
+    67.119,
+    69.973,
+    "and the returning dot can keep its original number."
   ],
   [
     72.32,
-    73.81,
-    "Both found the same paths."
+    75.904,
+    "Now we can measure the displacement across four frame intervals."
   ],
   [
-    74.0,
-    75.792,
-    "Now try the three gaps yourself."
+    76.094,
+    78.099,
+    "We still don't know the path in between."
   ],
   [
-    75.982,
-    78.777,
-    "How much memory keeps all sixty tracks together?"
+    80.32,
+    81.614,
+    "Distance matters too."
+  ],
+  [
+    81.804,
+    83.072,
+    "Widen the search too far,"
+  ],
+  [
+    83.072,
+    85.708,
+    "and a different bead can look like the right match."
+  ],
+  [
+    88.32,
+    90.496,
+    "Python passes the positions to Rust."
+  ],
+  [
+    90.686,
+    92.675,
+    "When two tracks compete for one dot,"
+  ],
+  [
+    92.675,
+    95.273,
+    "Rust weighs the possible assignments together."
+  ],
+  [
+    96.32,
+    98.456,
+    "Here are detections from two microscope"
+  ],
+  [
+    98.456,
+    100.098,
+    "images of particles in water."
+  ],
+  [
+    100.288,
+    103.62,
+    "A two-pixel radius gives us four hundred forty-two pairs."
+  ],
+  [
+    104.32,
+    105.462,
+    "Double the radius."
+  ],
+  [
+    105.652,
+    108.329,
+    "Just five extra pairs raise the mean squared"
+  ],
+  [
+    108.329,
+    110.58,
+    "displacement by twenty-five percent."
+  ],
+  [
+    112.32,
+    113.436,
+    "Why such a jump?"
+  ],
+  [
+    113.626,
+    115.831,
+    "Squaring gives long steps extra weight."
+  ],
+  [
+    116.021,
+    119.178,
+    "Check those five matches against the original images."
+  ],
+  [
+    120.32,
+    123.605,
+    "Checking settings means linking the same movie repeatedly."
+  ],
+  [
+    123.795,
+    127.465,
+    "Here, Rust found the same paths about twenty-seven times faster."
+  ],
+  [
+    128.32,
+    129.339,
+    "Try it yourself."
+  ],
+  [
+    129.529,
+    131.876,
+    "Change the memory, then the search radius."
+  ],
+  [
+    132.066,
+    135.202,
+    "Can you recover the missing measurement without switching beads?"
   ]
 ]
